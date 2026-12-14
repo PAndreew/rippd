@@ -1,0 +1,46 @@
+import {start,move,winners} from './game.js'
+import {render} from './board.js'
+import {names,card,landscape} from './art.js'
+const $=id=>document.getElementById(id)
+document.body.insertAdjacentHTML('afterbegin',landscape())
+let saved,angle
+try{saved=JSON.parse(localStorage.getItem('pharaoh1'));angle=localStorage.angle}catch{/* Storage may be disabled for local files. */}
+let game=saved||start(2,36,true),tilt=angle!=='false',busy=false
+const colors=['#68e0ce','#ffb464','#bd9afa','#fa8998','#81bfff']
+const player=i=>game.players.length===1?'Solo':`Player ${i+1}`
+const dot=i=>`<span class="dot" style="--c:${colors[i]}"></span>`
+function draw(message,from){
+ const g=game,c=g.deck[g.index]
+ try{localStorage.pharaoh1=JSON.stringify(g);localStorage.angle=tilt}catch{/* Play without persistence. */}
+ $('turn').innerHTML=dot(g.turn)+(g.players.length===1?'Solo hunt':`${player(g.turn)}’s turn`)
+ $('top').classList.toggle('on',!tilt);$('angle').classList.toggle('on',tilt)
+ $('top').setAttribute('aria-pressed',!tilt);$('angle').setAttribute('aria-pressed',tilt)
+ $('card').innerHTML=card(c||g.deck.at(-1))
+ $('deck').textContent=c?`Card ${g.index+1} of ${g.deck.length}`:'Deck complete'
+ $('players').innerHTML=g.players.map((p,i)=>`<div class="row ${i===g.turn?'active':''}" style="--c:${colors[i]}">${dot(i)}${player(i)}<strong>${p.score}</strong><small>pts</small></div>`).join('')
+ $('hint').innerHTML=message||'Slide a <b>highlighted pyramid</b> into the open space.'
+ render($('board'),g,tilt,from)
+ if(!c){
+ const win=winners(g);$('result').textContent=g.players.length===1?'Hunt complete':win.length===1?`Player ${win[0]} wins!`:'Shared victory'
+ $('final').textContent=g.players.map((p,i)=>`${player(i)}: ${p.score} points · ${p.cards} cards`).join(' / ')
+ $('finish').showModal()
+ }
+}
+function play(i){
+ if(busy)return
+ const old=game.gap,events=move(game,i)
+ if(!events)return
+ busy=true
+ const storm=events.some(e=>e.storm)
+ const msg=events.map(e=>e.match?`${player(e.turn)} found the ${names[e.found]}! +${e.value}`:`${names[e.found]} uncovered. ${game.players.length===1?'Card discarded.':'Turn passed.'}`).join(' · ')||'No treasure here. <b>Keep sliding!</b>'
+ draw(storm?'Sandstorm! Board rotated clockwise. '+msg:msg,storm?undefined:old)
+ if(storm)$('board').animate([{opacity:0,transform:'rotate(-90deg) scale(.6)'}, {opacity:1,transform:'none'}],{duration:600})
+ setTimeout(()=>busy=false,storm?600:215)
+}
+$('board').onclick=e=>{const target=e.target.closest('[data-i]');if(target)play(+target.dataset.i)}
+$('board').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.i){e.preventDefault();play(+e.target.dataset.i);$('board').querySelector('.legal')?.focus()}}
+$('top').onclick=()=>{tilt=false;draw()};$('angle').onclick=()=>{tilt=true;draw()}
+$('help').onclick=()=>$('rules').showModal();$('new').onclick=()=>$('setup').showModal()
+$('again').onclick=()=>{$('finish').close();$('setup').showModal()}
+$('settings').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target);game=start(+data.get('people'),+data.get('length'));$('setup').close();draw()}
+draw()

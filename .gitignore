@@ -1,0 +1,9 @@
+node_modules/
+dist/
+uploads/
+.vercel/
+.env*
+*.log
+*.zip
+Pharaoh.html
+preview*.jpg
