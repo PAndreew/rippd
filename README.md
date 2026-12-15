@@ -1,4 +1,6 @@
-# Pharaoh
+# BoarGames
+
+## Pharaoh
 
 An SVG sliding-memory game for 1–5 people on one device. Choose Top view or 3D view without restarting. Saves locally when browser storage is enabled. No account or server needed for play.
 
@@ -6,7 +8,7 @@ An SVG sliding-memory game for 1–5 people on one device. Choose Top view or 3D
 
 Use Node 22. Run `npm ci`, then `npm run dev`. Run `npm test` for rules tests. `npm run build` makes a self-contained `dist/index.html` that also works offline.
 
-Create an empty `PAndreew/pharaoh` repository. With GitHub authenticated and the remote configured, run `git push -u origin main`. In Vercel choose **Add New → Project**, import the repository, select **Vite**, and use `npm run build` with output directory `dist`. No environment variables required.
+The source repository is `PAndreew/boargames`. To deploy it on Vercel, choose **Add New → Project**, import the repository, select **Vite**, and use `npm run build` with output directory `dist`. No environment variables required.
 
 ## Design
 
