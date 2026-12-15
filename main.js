@@ -1,18 +1,26 @@
 import {start,move,winners} from './game.js'
 import {render} from './board.js'
-import {names,card,landscape} from './art.js'
+import {names,card} from './art.js'
 const $=id=>document.getElementById(id)
-document.body.insertAdjacentHTML('afterbegin',landscape())
+const expand=$('expand')
+expand.hidden=!document.fullscreenEnabled
+expand.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onfullscreenchange=()=>{
+ expand.title=document.fullscreenElement?'Exit full screen':'Full screen'
+ expand.setAttribute('aria-label',expand.title)
+ expand.setAttribute('aria-pressed',!!document.fullscreenElement)
+}
 let saved,angle
 try{saved=JSON.parse(localStorage.getItem('pharaoh1'));angle=localStorage.angle}catch{/* Storage may be disabled for local files. */}
 let game=saved||start(2,36,true),tilt=angle!=='false',busy=false
-const colors=['#68e0ce','#ffb464','#bd9afa','#fa8998','#81bfff']
+const colors=['#7ddac4','#ffb464','#bd9afa','#fa8998','#81bfff']
 const player=i=>game.players.length===1?'Solo':`Player ${i+1}`
 const dot=i=>`<span class="dot" style="--c:${colors[i]}"></span>`
 function draw(message,from){
  const g=game,c=g.deck[g.index]
+ g.variants??=g.tiles.map((_,i)=>(i%8+Math.floor(i/8)*2)%3)
  try{localStorage.pharaoh1=JSON.stringify(g);localStorage.angle=tilt}catch{/* Play without persistence. */}
- $('turn').innerHTML=dot(g.turn)+(g.players.length===1?'Solo hunt':`${player(g.turn)}’s turn`)
+ $('turn').textContent=g.players.length===1?'Solo score':`${player(g.turn)}’s turn`
  $('top').classList.toggle('on',!tilt);$('angle').classList.toggle('on',tilt)
  $('top').setAttribute('aria-pressed',!tilt);$('angle').setAttribute('aria-pressed',tilt)
  $('card').innerHTML=card(c||g.deck.at(-1))
@@ -30,6 +38,7 @@ function play(i){
  if(busy)return
  const old=game.gap,events=move(game,i)
  if(!events)return
+ game.variants[old]=game.variants[i]
  busy=true
  const storm=events.some(e=>e.storm)
  const msg=events.map(e=>e.match?`${player(e.turn)} found the ${names[e.found]}! +${e.value}`:`${names[e.found]} uncovered. ${game.players.length===1?'Card discarded.':'Turn passed.'}`).join(' · ')||'No treasure here. <b>Keep sliding!</b>'
@@ -37,6 +46,7 @@ function play(i){
  if(storm)$('board').animate([{opacity:0,transform:'rotate(-90deg) scale(.6)'}, {opacity:1,transform:'none'}],{duration:600})
  setTimeout(()=>busy=false,storm?600:215)
 }
+matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change',()=>render($('board'),game,tilt))
 $('board').onclick=e=>{const target=e.target.closest('[data-i]');if(target)play(+target.dataset.i)}
 $('board').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.i){e.preventDefault();play(+e.target.dataset.i);$('board').querySelector('.legal')?.focus()}}
 $('top').onclick=()=>{tilt=false;draw()};$('angle').onclick=()=>{tilt=true;draw()}

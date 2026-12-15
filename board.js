@@ -1,33 +1,48 @@
-import {repeat,icon,names} from './art.js'
+import {repeat,coin,names} from './art.js'
 import {neighbors} from './game.js'
 import grain from './grain.png?inline'
-const palettes=[['#ffb17a','#e23d21','#ad2018','#7c120d','#ff6243','#470e0c'],['#fff5a2','#f1b437','#c68924','#935318','#ffda64','#693507'],['#93ceff','#2066d9','#1343a8','#0a286d','#4896ff','#051849']]
-const polygon=(p,fill,attr='')=>`<polygon points="${p.join(' ')}" fill="${fill}" ${attr}/>`
-const grad=(id,a,b,dir='x2="0" y2="1"')=>`<linearGradient id="${id}" ${dir}><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
-function pyramid(k,tilt){
-  const p=palettes[k], tip=[0,tilt?-58:0], a=[-46,-46],b=[46,-46],c=[46,46],d=[-46,46]
-  return `<g id="p${k}"><defs>${grad('light'+k,p[0],p[1],'x2=".5" y2="1"')}${grad('mid'+k,p[4],p[2],'x2=".85" y2="1"')}${grad('shade'+k,p[2],p[3],'x2=".5" y2="1"')}${grad('sun'+k,p[4],p[1])}</defs>
-  <rect x="-45" y="-41" width="96" height="96" rx="8" fill="#260f01" opacity=".55" filter="url(#soft)"/><rect x="-48" y="-47" width="96" height="98" rx="5" fill="${p[5]}"/><rect x="-48" y="-48" width="96" height="97" rx="5" fill="${p[3]}"/><rect x="-48" y="-49" width="96" height="96" rx="4" fill="${p[4]}"/>
-  ${polygon([a,b,c,d],p[1])}${tilt?'':polygon([a,b,tip],`url(#light${k})`)}${polygon([b,c,tip],`url(#shade${k})`)}${polygon([c,d,tip],`url(#mid${k})`)}${polygon([d,a,tip],`url(#sun${k})`)}
-  <path d="M-46 -46L${tip}L-46 46M${tip}L46 -46" fill="none" stroke="${p[0]}" stroke-opacity=".57" stroke-width="1.7"/><path d="M-45 44H45L${tip}" fill="none" stroke="${p[5]}" opacity=".34"/><path d="M-46 -46V45H46" fill="none" stroke="${p[0]}" stroke-opacity=".48" stroke-width="2"/><rect x="-46" y="-46" width="92" height="92" fill="url(#grain)" opacity=".09"/><circle cx="${tip[0]}" cy="${tip[1]}" r="1.8" fill="${p[0]}"/></g>`
+const stones=import.meta.glob('./materials/stone-*.webp',{query:'?inline',import:'default',eager:true})
+
+function definitions(tilt,sy){
+ const assets=repeat(9,i=>{
+  const url=stones[`./materials/stone-${+tilt}-${Math.floor(i/3)}-${i%3}.webp`]
+  return `<image id="stone${i}" href="${url}" x="-54" y="-54" width="108" height="108" transform="scale(1 ${1/sy})"/>`
+ })
+ return `<defs>${assets}
+ <pattern id="grain" width="150" height="150" patternUnits="userSpaceOnUse"><image href="${grain}" width="150" height="150"/></pattern>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#9c5e33"/><stop offset="1" stop-color="#45200e"/></linearGradient>
+ <linearGradient id="rim" x2=".7" y2="1"><stop stop-color="#b58048"/><stop offset=".26" stop-color="#f2cf89"/><stop offset=".53" stop-color="#99612f"/><stop offset=".82" stop-color="#deac63"/><stop offset="1" stop-color="#945625"/></linearGradient>
+ <radialGradient id="hole"><stop stop-color="#48281a"/><stop offset=".85" stop-color="#26140e"/><stop offset="1" stop-color="#110904"/></radialGradient>
+ <filter id="shade" x="-20%" y="-20%" width="150%" height="160%"><feGaussianBlur stdDeviation="3"/></filter></defs>`
 }
 function frame(w,h,t){
- const rect=(pad,fill,y=0,attr='')=>`<rect x="${-pad}" y="${y-pad}" width="${w+2*pad}" height="${h+2*pad}" rx="${pad*.38+3}" fill="${fill}" ${attr}/>`
- const rim=len=>`<path d="M0 -21H${len}M0 -10H${len}" fill="none" stroke="#714213" stroke-width="1.5"/>${repeat(len/25,i=>`<path transform="translate(${25*i} -20)" d="M1 0H24L12 9ZM5 0L12 5L19 0" fill="${i%4?'#9b5521':'#116267'}" stroke="#ffdf88"/>`)}`
- return `${rect(30,'#341d10',t?18:5)}${rect(30,'url(#edge)',t?14:3)}${rect(30,'#472515')}${rect(28,'url(#rim)',0,'stroke="#ffe3a2" stroke-width="2"')}${rect(24,'none',0,'stroke="#985120" stroke-width="2"')}${rim(w)}<g transform="translate(${w} ${h}) rotate(180)">${rim(w)}</g><g transform="translate(0 ${h}) rotate(-90)">${rim(h)}</g><g transform="translate(${w} 0) rotate(90)">${rim(h)}</g>${[[0,0],[w+30,0],[0,h+30],[w+30,h+30]].map(([x,y])=>`<g transform="translate(${x-15} ${y-15}) rotate(45)"><rect x="-7" y="-7" width="14" height="14" fill="#075757" stroke="#663615" stroke-width="3"/><rect x="-3" y="-3" width="6" height="6" fill="#ffda74"/></g>`).join('')}${rect(6,'#65320e',0,'stroke="#ffe08a" stroke-width="2"')}${rect(2,'#bc7a31')}${rect(27,'url(#grain)',0,'opacity=".3"')}`
+ const rect=(pad,fill,y=0,stroke='none')=>`<rect x="${-pad}" y="${y-pad}" width="${w+2*pad}" height="${h+2*pad}" rx="${pad*.38+3}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`
+ const rim=len=>`<path d="M0 -21H${len}M0 -10H${len}" fill="none" stroke="#714213" stroke-width="1.5"/>${repeat(len/25,i=>`<path transform="translate(${25*i} -20)" d="M1 0H24L12 9ZM5 0L12 5L19 0" fill="${i%4?'#753e1c':'#104d48'}" stroke="#ffe2a6"/>`)}`
+ const corners=[[0,0],[w+30,0],[0,h+30],[w+30,h+30]].map(([x,y])=>`<g transform="translate(${x-15} ${y-15}) rotate(45)"><rect x="-7" y="-7" width="14" height="14" fill="#075757" stroke="#663615" stroke-width="3"/><rect x="-3" y="-3" width="6" height="6" fill="#ffda74"/></g>`).join('')
+ return `${rect(30,'#251307',t?16:4)}${rect(30,'url(#edge)',t?13:2)}${rect(30,'#482718')}${rect(28,'url(#rim)',0,'#ffe3a2')}${rect(24,'none',0,'#774321')}${rim(w)}<g transform="translate(${w} ${h}) rotate(180)">${rim(w)}</g><g transform="translate(0 ${h}) rotate(-90)">${rim(h)}</g><g transform="translate(${w} 0) rotate(90)">${rim(h)}</g>${corners}${rect(6,'#582c10',0,'#ffe08a')}${rect(3,'#301909')}<g opacity=".26">${rect(27,'url(#grain)')}</g>`
+}
+function opening(x,y,found){
+ const center=found===null?'<path d="M0 -18L18 0L0 18L-18 0ZM0 -9L9 0L0 9L-9 0Z" fill="#be926677"/>':`<g transform="scale(.41)">${coin(found)}</g>`
+ return `<g transform="translate(${x} ${y})"><rect x="-49" y="-49" width="98" height="98" fill="url(#rim)"/><rect x="-49" y="-49" width="98" height="98" fill="url(#grain)" opacity=".25"/><circle r="43" cy="2" fill="#ffda8b"/><circle r="43" fill="url(#hole)" stroke="#794214" stroke-width="2"/>${center}</g>`
+}
+function marker(dx,dy,tilt){
+ return `<path d="M-48 -48L0 ${tilt?-59:-48}L48 -48V48H-48Z" stroke-linejoin="round" fill="none" stroke="#91ffe1" stroke-width="2.7"/><g transform="rotate(${Math.atan2(dy,dx)*180/Math.PI})"><circle cx="30" r="11" fill="#14251ed9" stroke="#a8f9db"/><path d="M28 -5L33 0L28 5" stroke="#bcffe9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`
 }
 export function render(svg,g,tilt,animateFrom){
- const rot=g.rotation,w=rot%2?600:800,h=1400-w,sy=tilt?.94:1
- const pos=i=>{const x=i%8,y=Math.floor(i/8);return [[x,y],[5-y,x],[7-x,5-y],[y,7-x]][rot]}
+ const portrait=matchMedia('(max-aspect-ratio: 1/1)').matches
+ const rot=(g.rotation+Number(portrait))%4,w=rot%2?600:800,h=1400-w,sy=tilt?Math.cos(Math.PI/5):1
+ const pos=i=>{const x=i%8,y=Math.floor(i/8);return [[x,y],[5-y,x],[7-x,5-y],[y,7-x]][rot].map(n=>n*100+50)}
  const [gx,gy]=pos(g.gap),legal=neighbors(g.gap),found=g.hidden[g.gap]
  svg.classList.toggle('angled',tilt)
- svg.setAttribute('viewBox',`-38 ${-42-(tilt?30:0)} ${w+76} ${h*sy+(tilt?126:84)}`)
- svg.innerHTML=`<defs><filter id="soft"><feGaussianBlur stdDeviation="3"/></filter><pattern id="grain" width="150" height="150" patternUnits="userSpaceOnUse"><image href="${grain}" width="150" height="150"/></pattern>${grad('edge','#aa6e2d','#643413')}${grad('rim','#fff1a8','#d08c36','x2=".3" y2="1"')}${grad('hole','#180f16','#433239')}${repeat(3,i=>pyramid(i,tilt))}</defs><g transform="scale(1 ${sy})">${frame(w,h,tilt)}
- <g transform="translate(${gx*100+50} ${gy*100+50})"><rect x="-49" y="-49" width="98" height="98" fill="url(#rim)"/><circle r="40" cy="3" fill="#ffe290"/><circle r="40" fill="url(#hole)" stroke="#8a4c18" stroke-width="3"/><g transform="scale(.46)">${found===null?'<path d="M0 -32L32 0L0 32L-32 0ZM0 -16L16 0L0 16L-16 0Z" fill="#b3946777"/>':icon(found)}</g></g>
- ${repeat(48,i=>{
- if(i===g.gap)return ''
- const [x,y]=pos(i),can=legal.includes(i),dx=gx-x,dy=gy-y
- return `<g transform="translate(${x*100+50} ${y*100+50})" ${can?`data-i="${i}" tabindex="0" role="button" class="legal" aria-label="Slide pyramid ${dy?dy>0?'down':'up':dx>0?'right':'left'}"`:''}>${i===animateFrom?`<animateTransform attributeName="transform" type="translate" from="${gx*100+50} ${gy*100+50}" to="${x*100+50} ${y*100+50}" dur=".21s"/>`:''}<use href="#p${g.tiles[i]}"/>${can?`<path d="M-47 -47L0 ${tilt?-58:-47}L47 -47V47H-47Z" stroke-linejoin="round" fill="none" stroke="#55ffe4" stroke-width="4"/><g transform="rotate(${Math.atan2(dy,dx)*180/Math.PI})"><path d="M23 -11L34 0L23 11" stroke="#082e36" stroke-opacity=".6" stroke-width="9" fill="none"/><path d="M23 -11L34 0L23 11" stroke="#d7fff8" stroke-width="5" fill="none"/></g>`:''}</g>`
- })}</g>`
+ svg.setAttribute('viewBox',`-36 -35 ${w+72} ${h*sy+(tilt?82:74)}`)
+ const order=Array.from({length:48},(_,i)=>i).filter(i=>i!==g.gap).sort((a,b)=>pos(a)[1]-pos(b)[1])
+ const pieces=order.map(i=>{
+  const [x,y]=pos(i),can=legal.includes(i),dx=gx-x,dy=gy-y
+  const action=can?`data-i="${i}" tabindex="0" role="button" class="legal" aria-label="Slide pyramid ${dy?dy>0?'down':'up':dx>0?'right':'left'}"`:''
+  const slide=i===animateFrom?`<animateTransform attributeName="transform" type="translate" from="${gx} ${gy}" to="${x} ${y}" dur=".21s"/>`:''
+  const variant=g.variants[i]
+  return `<g transform="translate(${x} ${y})" ${action}>${slide}<rect x="-45" y="-43" width="97" height="98" rx="4" fill="#100803" opacity=".9" filter="url(#shade)"/><use href="#stone${g.tiles[i]*3+variant}"/>${can?marker(dx,dy,tilt):''}</g>`
+ }).join('')
+ svg.innerHTML=`${definitions(tilt,sy)}<g transform="scale(1 ${sy})">${frame(w,h,tilt)}${opening(gx,gy,found)}${pieces}</g>`
  svg.setAttribute('aria-label',`Pyramids. Opening: ${names[found]||'empty'}`)
 }

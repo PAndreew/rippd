@@ -12,6 +12,8 @@ The source repository is `PAndreew/boargames`. To deploy it on Vercel, choose **
 
 ## Design
 
+The board fills the play area, with the card, scores and controls to the right (below on portrait screens). The full-screen button uses the browser Fullscreen API where supported. The stone pyramids and copper medallion are pre-rendered with Blender Cycles, so no GPU or Blender installation is needed to play. To regenerate the stone and copper assets from the repository root with Blender 4.5, run `blender -b -t 2 -P tools/render.py` before building. The walnut background is a separate texture.
+
 The supplied photos inform the 8×6 gold tray and 47 red, blue and gold pieces. Original vector artwork. Based on the [French rules](https://regle.escaleajeux.fr/rams2_rg.pdf), using the simplified variant with sandstorms only, plus solo play. This edition uses its own treasure designs, point distribution, storm timing and optional 12-card quick game. No duel, scorpion, strength or advanced token variants. No online multiplayer.
 
 Fonts: Cinzel and DM Sans via Fontsource (SIL Open Font License).
