@@ -216,7 +216,7 @@ $("#audio").onclick = () => {
 };
 function start() {
   modal.close();
-  keys.clear();
+  resetControls();
   engine();
   nextPaint = 0;
   slow = 0;
@@ -247,7 +247,7 @@ function pause() {
   if (mode !== "race") return;
   mode = "pause";
   quiet();
-  keys.clear();
+  resetControls();
   dialog("Paused", "", [
     ["Resume", resume],
     ["Restart", start],
@@ -268,10 +268,11 @@ modal.oncancel = (e) => {
     menu();
   }
 };
-onblur = () => {
-  keys.clear();
-  pause();
-};
+onblur = pause;
+window.addEventListener("pagehide", pause);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pause();
+});
 onresize = resize;
 onkeydown = (e) => {
   if (e.repeat) return;
@@ -290,20 +291,55 @@ onkeydown = (e) => {
     start();
 };
 onkeyup = (e) => keys.delete(e.code);
-for (let b of $("#touch").children) {
-  b.onpointerdown = (e) => {
-    b.setPointerCapture(e.pointerId);
-    keys.add(b.dataset.code);
-    b.classList.add("pressed");
+const controls = $("#touch");
+const fingers = new Map();
+const held = new Set();
+function releaseFinger(id) {
+  const button = fingers.get(id);
+  if (!button) return;
+  fingers.delete(id);
+  if (![...fingers.values()].includes(button)) {
+    held.delete(button.dataset.code);
+    button.classList.remove("pressed");
+  }
+  if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+}
+function resetControls() {
+  keys.clear();
+  for (const id of fingers.keys()) releaseFinger(id);
+}
+// Block Safari's native long-press gesture only on the hold-to-drive pad.
+// Pointer events still deliver each finger independently, including cancellation.
+for (const type of ["touchstart", "contextmenu", "selectstart", "dragstart"]) {
+  controls.addEventListener(
+    type,
+    (e) => {
+      if (e.cancelable) e.preventDefault();
+    },
+    { passive: false },
+  );
+}
+for (const button of controls.children) {
+  button.onpointerdown = (e) => {
+    if (mode !== "race" || e.button !== 0) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, button);
+    held.add(button.dataset.code);
+    button.classList.add("pressed");
   };
-  b.onlostpointercapture = () => {
-    keys.delete(b.dataset.code);
-    b.classList.remove("pressed");
-  };
+}
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  window.addEventListener(type, (e) => releaseFinger(e.pointerId), true);
 }
 function input(i, pad) {
   const [up, down, left, right] = keysets[i].map(
-      (k, j) => +(keys.has(k) || (count === 1 && keys.has(keysets[1][j]))),
+      (k, j) =>
+        +(
+          keys.has(k) ||
+          held.has(k) ||
+          (count === 1 && keys.has(keysets[1][j]))
+        ),
     ),
     axis = pad?.axes[0] || 0;
   return [
@@ -332,6 +368,7 @@ function ghost() {
   return [{ s, x, yaw, roll, lift, color: 3, model: pb.model }];
 }
 function finish() {
+  resetControls();
   mode = "results";
   quiet();
   let pb = records[t.id],
