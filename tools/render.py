@@ -1,6 +1,5 @@
 """Run from the repo root: blender -b -t 2 -P tools/render.py"""
-import bpy as b, math, os
-from mathutils import Vector
+import bpy as b, os, random
 from math import sin,cos,pi
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
@@ -37,7 +36,7 @@ def material(name,colors,metal=False):
     nodes=m.node_tree.nodes; link=m.node_tree.links.new
     bs=nodes.get('Principled BSDF')
     bs.inputs['Metallic'].default_value=.92 if metal else .04
-    bs.inputs['Roughness'].default_value=.36 if metal else .6
+    bs.inputs['Roughness'].default_value=.36 if metal else .87
     coords=nodes.new('ShaderNodeTexCoord')
     offset=nodes.new('ShaderNodeVectorMath');offset.operation='ADD'
     link(coords.outputs['Object'],offset.inputs[0])
@@ -64,8 +63,8 @@ def material(name,colors,metal=False):
         shade.blend_type='MULTIPLY';shade.inputs[0].default_value=1
         link(ramp.outputs[0],shade.inputs[1]);link(ao.outputs[0],shade.inputs[2])
         link(shade.outputs[0],bs.inputs['Base Color'])
-    bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.19 if metal else .29
-    bump.inputs['Distance'].default_value=.009 if metal else .024
+    bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.19 if metal else .48
+    bump.inputs['Distance'].default_value=.009 if metal else .042
     link(mix.outputs[0],bump.inputs['Height']);link(bump.outputs[0],bs.inputs['Normal'])
     return m,offset
 
@@ -83,17 +82,55 @@ def render(name,angle,size=224):
 stones=[[(.04,.009,.006),(.21,.036,.018),(.43,.099,.042),(.65,.24,.13),(.98,.65,.38)],
         [(.09,.038,.009),(.36,.178,.044),(.65,.401,.143),(.86,.62,.32),(.98,.84,.59)],
         [(.005,.009,.035),(.014,.047,.135),(.037,.121,.315),(.12,.26,.43),(.55,.57,.53)]]
-mesh=b.data.meshes.new('Pyramid')
-ring=[(-1,-1),(1,-1),(1,1),(-1,1)]
-mesh.from_pydata([(x*r,y*r,z) for z,r in [(0,1),(.1,1),(1.72,.04)] for x,y in ring],[],[(3,2,1,0),(8,9,10,11)]+[(j+i,j+(i+1)%4,j+(i+1)%4+4,j+i+4) for j in (0,4) for i in range(4)])
-o=b.data.objects.new('Pyramid',mesh);s.collection.objects.link(o);bevel(o,.057)
-for i,palette in enumerate(stones):
-    m,offset=material(['Jasper','Sandstone','Lapis'][i],palette)
-    mesh.materials.clear();mesh.materials.append(m)
-    for variant in range(3):
+def masonry(seed):
+    # Wedge-shaped blocks meet at the corners. A recessed core fills the joints.
+    rng=random.Random(seed)
+    verts,faces=[],[]
+    def block(points):
+        start=len(verts);verts.extend(points)
+        for face in [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]:
+            faces.append(tuple(start+n for n in face))
+    ring=[(-1,-1),(1,-1),(1,1),(-1,1)]
+    courses=19
+    dz=1.73/courses
+    dr=.98/courses
+    block([(x*r,y*r,z) for z,r in [(0,.953),(1.73,.014)] for x,y in ring])
+    for row in range(courses-1):
+        r=1-row*dr
+        for side in range(4):
+            a=side*pi/2
+            count=max(1,round(2*r/rng.uniform(.135,.185)))
+            cuts=[-1]+[-1+2*(j+rng.uniform(-.24,.24))/count for j in range(1,count)]+[1]
+            for left,right in zip(cuts,cuts[1:]):
+                # Broken boundary between exposed courses and surviving capstone casing.
+                casing=row>=rng.randint(12,15)
+                slope=dr if casing else dr*rng.uniform(.12,.48)
+                front=r+rng.uniform(-.006,.006) if casing else r-rng.uniform(-.008,.024)
+                points=[]
+                for top in (0,1):
+                    for u,outer in [(left,True),(right,True),(right,False),(left,False)]:
+                        radius=front-top*slope if outer else r*.71-top*dr
+                        wear=.003 if casing else .010
+                        radius+=rng.uniform(-wear,wear)
+                        x=u*radius+(.002 if u==left else -.002)
+                        y=-radius
+                        z=(row+top)*dz+(-.002 if top else .002)+rng.uniform(-wear,wear)
+                        points.append((x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z))
+                block(points)
+    block([(x*r,y*r,z) for z,r in [(18*dz,.075),(1.73,.019)] for x,y in ring])
+    mesh=b.data.meshes.new('Weathered courses');mesh.from_pydata(verts,[],faces)
+    o=b.data.objects.new('Pyramid',mesh);s.collection.objects.link(o)
+    mod=o.modifiers.new('Chipped arrises','BEVEL');mod.width=.006;mod.segments=1
+    return o
+
+for variant in range(3):
+    pyramid=masonry(572+variant)
+    for i,palette in enumerate(stones):
+        m,offset=material(['Jasper','Sandstone','Lapis'][i],palette)
+        pyramid.data.materials.clear();pyramid.data.materials.append(m)
         offset.inputs[1].default_value=(2*variant,7*i,0)
         for view in range(2):render(f'stone-{view}-{i}-{variant}',view*pi/5)
-o.hide_render=True
+    pyramid.hide_render=True
 copper,_=material('Hammered copper',[(.06,.023,.009),(.38,.115,.044),(.69,.265,.11),(.92,.44,.21),(1,.68,.39)],True)
 b.ops.mesh.primitive_cylinder_add(vertices=128,radius=1,depth=.09)
 o=b.context.object;o.data.materials.append(copper);bevel(o,.036)
