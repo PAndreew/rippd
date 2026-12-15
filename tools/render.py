@@ -123,7 +123,7 @@ def masonry(seed):
     mod=o.modifiers.new('Chipped arrises','BEVEL');mod.width=.006;mod.segments=1
     return o
 
-for variant in range(3):
+for variant in ([] if os.getenv('COIN_ONLY') else range(3)):
     pyramid=masonry(572+variant)
     for i,palette in enumerate(stones):
         m,offset=material(['Jasper','Sandstone','Lapis'][i],palette)
@@ -131,15 +131,18 @@ for variant in range(3):
         offset.inputs[1].default_value=(2*variant,7*i,0)
         for view in range(2):render(f'stone-{view}-{i}-{variant}',view*pi/5)
     pyramid.hide_render=True
-copper,_=material('Hammered copper',[(.06,.023,.009),(.38,.115,.044),(.69,.265,.11),(.92,.44,.21),(1,.68,.39)],True)
+# Oxidized recesses contrast with the raised rim polished by handling.
+copper,_=material('Aged copper',[(.012,.013,.008),(.066,.015,.006),(.175,.037,.012),(.29,.077,.022),(.48,.16,.053)],True)
+copper.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.53
+rim,_=material('Burnished copper',[(.036,.01,.004),(.16,.038,.012),(.36,.11,.031),(.58,.215,.067),(.8,.42,.18)],True)
 b.ops.mesh.primitive_cylinder_add(vertices=128,radius=1,depth=.09)
 o=b.context.object;o.data.materials.append(copper);bevel(o,.036)
 for radius,width in [(.94,.033),(.79,.014),(.755,.009)]:
     b.ops.mesh.primitive_torus_add(major_segments=128,minor_segments=12,major_radius=radius,minor_radius=width,location=(0,0,.045))
-    b.context.object.data.materials.append(copper)
+    b.context.object.data.materials.append(rim)
 for i in range(64):
     t=i*pi/32
     b.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=.027,location=(.856*cos(t),.856*sin(t),.046))
-    b.context.object.data.materials.append(copper)
-light(-1,1,5,82,2.5,(1,.9,.72))
+    b.context.object.data.materials.append(rim)
+light(-1,1,5,58,2.5,(1,.9,.72))
 render('copper',0,384)
