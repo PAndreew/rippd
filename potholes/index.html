@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>Potholes • Stage Rally</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <main id="home">
+      <section>
+        <div class="tag"><i></i> BROKEN ROAD &nbsp; / &nbsp; STAGE RALLY</div>
+        <h1>POTHOLES<span>.</span></h1>
+        <h3>Race mode</h3>
+        <div id="modes" class="row">
+          <button>Ghost run</button><button>2 players</button
+          ><button>3 players</button>
+        </div>
+        <p id="hint"></p>
+        <h3>Select stage</h3>
+        <div id="stages" class="row">
+          <button>
+            <small>01 &nbsp; / &nbsp; Asphalt</small><b>Pine Pass</b
+            ><em>1.8 km · Easy</em></button
+          ><button>
+            <small>02 &nbsp; / &nbsp; Dirt</small><b>Red Basin</b
+            ><em>2.4 km · Hard</em>
+          </button>
+        </div>
+        <div class="row actions">
+          <button id="garage">Choose car</button
+          ><button id="help">Controls</button>
+        </div>
+        <button class="go" id="start">Start race <span>❯❯</span></button>
+      </section>
+      <div id="switcher">
+        <button id="prior" aria-label="Previous vehicle">‹</button
+        ><button id="chosen"></button
+        ><button id="next" aria-label="Next vehicle">›</button>
+      </div>
+      <div id="best"></div>
+    </main>
+    <div id="hud" hidden></div>
+    <div id="touch" hidden>
+      <button data-code="ArrowLeft">◀</button
+      ><button data-code="ArrowRight">▶</button
+      ><button data-code="ArrowDown">Brake</button
+      ><button data-code="ArrowUp">Gas</button>
+    </div>
+    <div id="tools">
+      <button id="audio" aria-label="Toggle sound">Sound on</button
+      ><button id="pause" aria-label="Pause" hidden>Ⅱ</button>
+    </div>
+    <dialog id="modal"></dialog>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

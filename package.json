@@ -12,6 +12,8 @@
   },
   "type": "module",
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/dm-sans": "^5.3.1"
   }

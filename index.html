@@ -1,8 +1,56 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pharaoh • Treasure Hunt</title><link rel="stylesheet" href="/style.css"></head><body>
-<main><section class="stage"><svg id="board" aria-label="Sliding pyramid board"></svg></section>
-<aside><h1><svg viewBox="0 0 100 48" aria-hidden="true"><g id="wing" fill="currentColor"><path d="M40 17Q18 19 1 4Q8 23 39 21M39 23Q20 23 8 17Q17 29 39 27M40 29Q27 30 17 26Q25 36 42 32M43 34L27 34L38 39Z"/></g><use href="#wing" transform="translate(100) scale(-1 1)"/><circle cx="50" cy="22" r="9" fill="currentColor"/><path d="M50 0V9M35 5L41 12M65 5L59 12M46 35L50 44L54 35Z" stroke="currentColor" fill="none" stroke-width="2"/></svg>Pharaoh</h1><nav><button id="help"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>How to play</button><button id="new"><span>＋</span> New game</button><button id="expand" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M9 3H3V9M15 3H21V9M3 15V21H9M21 15V21H15"/></svg></button></nav>
-<div class="toggle"><button id="top"><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM3 12H21M12 3V21"/></svg>Top view</button><button id="angle"><svg viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7ZM2 7L12 12L22 7M12 12V22"/></svg>3D view</button></div>
-<section class="target"><h3>Current card</h3><div id="card"></div><div class="count"><svg viewBox="0 0 24 24"><path d="M8 3H21V19H8ZM4 6V22H17"/></svg><span id="deck"></span></div></section><section class="scores"><h2 id="turn"></h2><div id="players"></div></section><div id="hint" aria-live="polite"></div></aside></main>
-<dialog id="rules"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>How to play</h2><p>Remember where the treasures hide. Each group of four spaces holds one treasure. Find the one shown on the card.</p><ol><li>Tap a highlighted pyramid to slide it into the opening. Only horizontal and vertical neighbors can move.</li><li><b>Empty space?</b> Keep sliding. <b>Wrong treasure?</b> The next player continues the search. In solo play, discard the card instead.</li><li><b>Match?</b> Take the points and pass the turn. If the next card is already visible on the board, the new player wins it immediately.</li></ol><p>Later cards can bring a <b>sandstorm</b> that rotates the board a quarter turn. The treasures stay in place relative to the pyramids.</p><p>Highest score wins, then most cards. In solo play, try to collect every card. Switch views at any time.</p><button class="primary" onclick="this.closest('dialog').close()">Got it</button></dialog>
-<dialog id="setup"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>New game</h2><form id="settings"><label>Players on this device<select name="people"><option value="1">Solo</option><option value="2" selected>2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option></select></label><label>Deck<select name="length"><option value="36">Full game · 36 cards</option><option value="12">Quick game · 12 cards</option></select></label><p>Starting a game replaces your current board.</p><button class="primary">Start game</button></form></dialog>
-<dialog id="finish"><h2 id="result"></h2><p id="final"></p><button class="primary" id="again">Play again</button></dialog><script type="module" src="/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141414" />
+    <title>BoarGames · Game lobby</title>
+    <link rel="stylesheet" href="./lobby/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg viewBox="0 0 64 58" fill="currentColor" aria-hidden="true">
+          <path
+            d="M7 2l16 8 9-5 9 5 16-8-4 19-4 9-9 5-2-9 8-7-11 5-3 10-3-10-11-5 8 7-2 9-9-5-4-9Z"
+          />
+          <path
+            fill-rule="evenodd"
+            d="M2 27q6 10 20 12l5-3h10l5 3q14-2 20-12-2 17-18 20l-5 8H25l-5-8Q4 44 2 27Zm23 14 2 8h3l-1-8Zm14 0h-4l-1 8h3Z"
+          />
+        </svg>
+        <h1>Boar<span>Games</span></h1>
+      </header>
+      <h2>Choose a game</h2>
+      <div class="games">
+        <a href="/pharaoh/" aria-label="Play Pharaoh">
+          <img
+            src="./lobby/pharaoh.webp"
+            alt="Rows of carved pyramids on a wooden board"
+          />
+          <div class="info">
+            <div class="meta">Memory <span>1–5 players</span></div>
+            <h3>Pharaoh</h3>
+            <p>Slide the pyramids and remember where the treasures hide.</p>
+            <strong>Play Pharaoh <span>→</span></strong>
+          </div>
+        </a>
+        <a href="/potholes/" aria-label="Play Potholes">
+          <img
+            src="./lobby/potholes.webp"
+            alt="A sports car approaching a broken stretch of mountain road"
+          />
+          <div class="info">
+            <div class="meta">Racing <span>1–3 players</span></div>
+            <h3>Potholes</h3>
+            <p>
+              Pick your line through the potholes. Race your ghost or challenge
+              friends in split screen.
+            </p>
+            <strong>Play Potholes <span>→</span></strong>
+          </div>
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

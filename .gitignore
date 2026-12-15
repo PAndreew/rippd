@@ -7,3 +7,11 @@ uploads/
 *.zip
 Pharaoh.html
 preview*.jpg
+/MEMORY.md
+/memory/
+/Potholes.html
+/potholes/scenery/
+/potholes/assets/
+/potholes/*.jpg
+/coin-comparison.jpg
+/pyramid-detail.jpg
