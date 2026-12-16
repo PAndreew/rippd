@@ -15,7 +15,12 @@ export default defineConfig(({ mode }) =>
         build: {
           target: "es2022",
           rollupOptions: {
-            input: ["index.html", "pharaoh/index.html", "potholes/index.html"],
+            input: [
+              "index.html",
+              "pharaoh/index.html",
+              "potholes/index.html",
+              "afterglow/index.html",
+            ],
           },
         },
         plugins: [

@@ -18,7 +18,7 @@ body {
     sans-serif;
 }
 main {
-  width: min(92%, 1024px);
+  width: min(94%, 1250px);
   padding: clamp(20px, 5vh, 68px) 0;
 }
 header,
@@ -70,7 +70,7 @@ h2::after {
 }
 .games {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: clamp(16px, 2.4vw, 32px);
 }
 a {
@@ -147,7 +147,23 @@ strong {
 strong span {
   font: 24px/1 sans-serif;
 }
-@media (max-width: 680px) {
+a:nth-child(3) {
+  --accent: #56ebff;
+  background: #101d28;
+}
+a:nth-child(3) h3 {
+  letter-spacing: 0.035em;
+}
+@media (min-width: 851px) and (max-width: 1050px) {
+  .info {
+    padding: 16px;
+  }
+  strong {
+    padding: 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 850px) {
   main {
     width: min(92%, 460px);
     padding: 16px 0;

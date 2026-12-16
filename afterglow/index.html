@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050a12" />
+    <title>Afterglow · BoarGames</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header><a href="/">← Lobby</a><span>LOCAL MULTIPLAYER</span></header>
+      <div class="setup">
+        <section>
+          <div class="hero">
+            <h1>After<span>glow</span></h1>
+          </div>
+          <div class="crew">
+            <div class="row">
+              <h2>Players</h2>
+              <div id="count">
+                <button id="minus" aria-label="Remove player">−</button><b>2</b
+                ><button id="plus" aria-label="Add player">+</button>
+              </div>
+            </div>
+            <div id="keys"></div>
+            <p id="hint"></p>
+          </div>
+        </section>
+        <section class="rules">
+          <h2>Match setup</h2>
+          <p>
+            Hold left or right to steer. Avoid every trail, even your own. Last
+            rider wins the round. First to 3 wins.
+          </p>
+          <fieldset>
+            <legend>Speed</legend>
+            <div class="choices">
+              <label><input type="radio" name="speed" value="90" />Slow</label
+              ><label
+                ><input
+                  type="radio"
+                  name="speed"
+                  value="140"
+                  checked
+                />Normal</label
+              ><label><input type="radio" name="speed" value="200" />Fast</label
+              ><label
+                ><input type="radio" name="speed" value="270" />Turbo</label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Arena edges</legend>
+            <div class="choices">
+              <label
+                ><input
+                  type="radio"
+                  name="walls"
+                  value="on"
+                  checked
+                />Walls</label
+              ><label
+                ><input type="radio" name="walls" value="off" />Wrap
+                around</label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Trails</legend>
+            <div class="choices">
+              <label
+                ><input
+                  type="radio"
+                  name="trail"
+                  value="solid"
+                />Continuous</label
+              ><label
+                ><input type="radio" name="trail" value="gaps" checked />With
+                gaps</label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Pickups</legend>
+            <label class="power"
+              ><svg viewBox="0 0 32 32">
+                <circle cx="14" cy="19" r="10" />
+                <path d="M18 10l3-4 4 3-3 4m1-6 2-3m3 2 3-1M22 3V0" /></svg
+              ><span>Bomb<small>Blasts a hole in nearby trails</small></span
+              ><input type="checkbox" value="bomb" checked
+            /></label>
+            <label class="power"
+              ><svg viewBox="0 0 32 32">
+                <path
+                  d="M5 28V14a11 11 0 1 1 22 0v14l-6-4-5 4-5-4Z M12 12v5m8-5v5"
+                /></svg
+              ><span
+                >Ghost<small>Phase through trails and walls for 4s</small></span
+              ><input type="checkbox" value="ghost" checked
+            /></label>
+          </fieldset>
+          <button class="go" id="start">Start match <span>❯❯</span></button>
+        </section>
+      </div>
+    </main>
+    <div id="game" hidden>
+      <div id="hud">
+        <div id="scores"></div>
+        <button id="pause" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div id="field"><canvas></canvas></div>
+      <div id="pads"></div>
+      <div id="overlay" hidden>
+        <h2></h2>
+        <button class="go" id="next"></button
+        ><button id="back">Match setup</button>
+      </div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
