@@ -148,8 +148,9 @@ const games = {
     "Best points, then cards found. Start a new hunt to rank.",
   ],
   potholes: ["Potholes", "Fastest time per stage, then fewest potholes hit."],
+  // Keep the existing API key so Snakez retains its leaderboard history.
   afterglow: [
-    "Afterglow",
+    "Snakez",
     "Match wins, then rounds won. First to three wins a match.",
   ],
 };

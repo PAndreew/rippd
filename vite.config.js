@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) =>
               "index.html",
               "pharaoh/index.html",
               "potholes/index.html",
-              "afterglow/index.html",
+              "snakez/index.html",
             ],
           },
         },

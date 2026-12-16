@@ -51,4 +51,4 @@ Guest play needs no setup. Sign in in the lobby before starting a new game to ra
 
 - Pharaoh: highest points, then cards found per deck length and player count.
 - Potholes: fastest time per stage, then fewest hits, with vehicle and player count.
-- Afterglow: total matches won, then total rounds won, grouped by speed and player count. Includes completed losses in the match count.
+- Snakez (API game key: `afterglow`): total matches won, then total rounds won, grouped by speed and player count. Includes completed losses in the match count.

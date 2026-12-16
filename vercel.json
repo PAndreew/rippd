@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "redirects": [
+    { "source": "/afterglow", "destination": "/snakez/", "permanent": true },
+    { "source": "/afterglow/index.html", "destination": "/snakez/", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/api/:route*", "destination": "/api/bridge?route=:route*" }
   ]

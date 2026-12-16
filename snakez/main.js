@@ -1,7 +1,10 @@
-import { begin, finish } from '../ranking.js';
-let ticket;
+import { begin, finish } from "../ranking.js";
 import { Arena, colors } from "./arena.js";
 import { render, reset } from "./render.js";
+
+// Keep the existing API key so the rename doesn't split leaderboard history.
+const rankingKey = "afterglow";
+let ticket;
 const $ = (s) => document.querySelector(s);
 const mobile =
   matchMedia("(pointer:coarse)").matches ||
@@ -41,7 +44,7 @@ function crew() {
     )
     .join("");
   $("#hint").textContent = mobile
-    ? "Two players · Use the matching arrows below the arena."
+    ? "Two players · Take opposite ends and use the arrows matching your color."
     : "Share one keyboard. Each pair turns left and right.";
 }
 $("#minus").onclick = () => {
@@ -71,13 +74,20 @@ function pad(i, dir) {
         pointers.delete(e.pointerId);
         b.classList.remove("active");
       };
-  $("#pads").append(b);
+  return b;
 }
-if (mobile)
+if (mobile) {
+  $("#game").classList.add("touch");
   for (let i = 0; i < 2; i++) {
-    pad(i, 0);
-    pad(i, 1);
+    const group = document.createElement("div");
+    group.className = `pads pads-${i + 1}`;
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", `Player ${i + 1} controls`);
+    group.append(pad(i, 0), pad(i, 1));
+    if (i === 0) $("#field").before(group);
+    else $("#field").after(group);
   }
+}
 function release() {
   held.clear();
   pointers.clear();
@@ -137,7 +147,7 @@ $("#start").onclick = () => {
       (e) => e.value,
     ),
   };
-  ticket = begin('afterglow');
+  ticket = begin(rankingKey);
   scores = Array(count).fill(0);
   $("main").hidden = true;
   $("#game").hidden = false;
@@ -177,7 +187,7 @@ $("#next").onclick = () => {
   else {
     if (finished) {
       scores.fill(0);
-      ticket = begin('afterglow');
+      ticket = begin(rankingKey);
     }
     round();
   }

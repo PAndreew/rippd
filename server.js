@@ -404,6 +404,9 @@ export function createApp(origin, dir, google = "") {
     );
   });
   app.use("/api", (req, res) => res.sendStatus(404));
+  app.get(["/afterglow", "/afterglow/index.html"], (req, res) =>
+    res.redirect(308, "/snakez/"),
+  );
   app.use(express.static("dist"));
   app.use((err, req, res, next) => {
     if (!err.codeStatus && !err.status) console.error(err.name, err.code);
