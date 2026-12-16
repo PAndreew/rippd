@@ -34,6 +34,9 @@ header {
 }
 header img {
   flex: none;
+  width: 46px;
+  height: 34px;
+  object-fit: contain;
 }
 h1,
 h2,
@@ -93,7 +96,7 @@ a:focus-visible {
   border-color: var(--accent);
   transform: translateY(-3px);
 }
-img {
+.games img {
   width: 100%;
   aspect-ratio: 1.9;
   object-fit: cover;
@@ -167,7 +170,7 @@ a:nth-child(3) h3 {
   .games {
     grid-template-columns: 1fr;
   }
-  img {
+  .games img {
     aspect-ratio: 2.55;
     object-position: 50% 94%;
   }
