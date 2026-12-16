@@ -3,6 +3,9 @@ services:
   tailscale:
     image: tailscale/tailscale:stable
     hostname: boargames-funnel
+    # Keep interactive login alive beyond containerboot's one-minute timeout.
+    entrypoint: ["/usr/local/bin/tailscaled"]
+    command: ["--tun=userspace-networking", "--statedir=/var/lib/tailscale", "--socket=/var/run/tailscale/tailscaled.sock"]
     environment:
       TS_HOSTNAME: boargames-funnel
       TS_AUTH_ONCE: 'true'
