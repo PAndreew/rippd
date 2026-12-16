@@ -3,6 +3,7 @@
   "framework": "vite",
   "redirects": [
     { "source": "/afterglow", "destination": "/snakez/", "permanent": true },
+    { "source": "/afterglow/", "destination": "/snakez/", "permanent": true },
     { "source": "/afterglow/index.html", "destination": "/snakez/", "permanent": true }
   ],
   "rewrites": [
