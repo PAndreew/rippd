@@ -1,0 +1,35 @@
+name: boargames-funnel
+services:
+  tailscale:
+    image: tailscale/tailscale:stable
+    hostname: boargames-funnel
+    environment:
+      TS_HOSTNAME: boargames-funnel
+      TS_AUTH_ONCE: 'true'
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: 'true'
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+    restart: unless-stopped
+
+  socket-relay:
+    image: alpine/socat:latest
+    network_mode: service:tailscale
+    user: "${BOAR_UID:?set the BoarGames service UID}:${BOAR_GID:?set the BoarGames service GID}"
+    command:
+      - TCP-LISTEN:18183,bind=127.0.0.1,reuseaddr,fork
+      - UNIX-CONNECT:/boar/run/api.sock
+    volumes:
+      - type: bind
+        source: ${BOAR_SOCKET_DIR:?set the absolute gateway socket directory}
+        target: /boar/run
+        read_only: true
+        bind:
+          create_host_path: false
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    restart: unless-stopped
+
+volumes:
+  tailscale-state:

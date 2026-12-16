@@ -28,7 +28,7 @@ export function gateway(app, origin, dir) {
     delete req.headers["x-boar-key"];
     delete req.headers["forwarded"];
     delete req.headers["x-forwarded-for"];
-    if (typeof ip === "string" && isIP(ip)) req.headers["x-forwarded-for"] = ip;
+    if (typeof ip === "string" && isIP(ip)) req.boarIP = ip;
     req.headers.host = host;
     app(req, res);
   });

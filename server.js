@@ -1,6 +1,6 @@
 import express from "express";
 import { gateway } from "./vps-api.js";
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { DatabaseSync } from "node:sqlite";
 import {
   randomBytes,
@@ -180,7 +180,10 @@ export function createApp(origin, dir, google = "") {
     },
     express.json({ limit: "4kb" }),
   );
+  const clientKey = (req) =>
+    ipKeyGenerator(req.boarIP || req.ip || "127.0.0.1");
   const limit = rateLimit({
+    keyGenerator: clientKey,
     windowMs: 600000,
     limit: 40,
     message: { error: "Too many attempts. Try again in ten minutes." },
@@ -344,7 +347,7 @@ export function createApp(origin, dir, google = "") {
   const games = ["pharaoh", "potholes", "afterglow"];
   app.post(
     "/api/start",
-    rateLimit({ windowMs: 60000, limit: 60 }),
+    rateLimit({ keyGenerator: clientKey, windowMs: 60000, limit: 60 }),
     (req, res) => {
       const { game } = req.body;
       check(games.includes(game));
@@ -416,14 +419,24 @@ if (import.meta.main) {
   const url = new URL(origin);
   const dir = process.env.DATA_DIR || homedir() + "/.local/share/boargames";
   const vercel = process.env.VERCEL_API_PORT;
-  if (vercel) {
+  const socket = process.env.VERCEL_API_SOCKET;
+  if (vercel || socket) {
     const site = "https://boargames-gamma.vercel.app";
     const api = createApp(site, dir, process.env.GOOGLE_CLIENT_ID);
-    gateway(api, site, dir).listen(Number(vercel), "127.0.0.1", () =>
-      console.log("API gateway on loopback", vercel),
-    );
+    if (vercel)
+      gateway(api, site, dir).listen(Number(vercel), "127.0.0.1", () =>
+        console.log("API gateway on loopback", vercel),
+      );
+    if (socket)
+      gateway(api, site, dir).listen(socket, () =>
+        console.log("API gateway socket ready"),
+      );
   }
-  createApp(origin, dir, vercel ? "" : process.env.GOOGLE_CLIENT_ID).listen(
+  createApp(
+    origin,
+    dir,
+    vercel || socket ? "" : process.env.GOOGLE_CLIENT_ID,
+  ).listen(
     Number(process.env.PORT || url.port || 8183),
     process.env.BIND || url.hostname,
     () => console.log("BoarGames", origin),

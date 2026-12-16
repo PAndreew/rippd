@@ -6,15 +6,36 @@ Node 22.21+ with built-in SQLite. Run `npm ci`, `npm test`, `npm run build`, the
 
 The browser only uses `https://boargames-gamma.vercel.app/api/*`. `vercel.json` sends these requests to `api/bridge.js`, which forwards allowlisted requests to an HTTPS tunnel. Cookies belong to the Vercel origin. No database or authenticator key goes to Vercel. The VPS checks a separate proxy key and serves no files through that listener.
 
-1. Start the existing VPS server with `VERCEL_API_PORT=18183` in addition to `ORIGIN` (see below). This creates `~/.local/share/boargames/proxy-key` under the service account and binds the API gateway to `127.0.0.1:18183` only. A direct, unauthenticated request should get 404.
-2. A VPS admin can run `sudo tailscale funnel --bg --https=10000 http://127.0.0.1:18183` and approve Funnel if prompted. Port 10000 is separate from the existing private 8443 service. Never funnel port 8183, and do not reset existing Tailscale services. Use `tailscale funnel status` to see the automatically assigned HTTPS URL. To disable only this listener: `sudo tailscale funnel --https=10000 off`.
-3. Set two **Production** server variables in the Vercel project: `BOARGAMES_API_URL` to the assigned HTTPS origin including `:10000` and `BOARGAMES_PROXY_KEY` to the 64-character value from `~/.local/share/boargames/proxy-key` on the VPS. Mark the latter sensitive. Never use a `VITE_` prefix, paste the key into chat, or commit it. The separate file named `key` must stay on the VPS.
+1. Run the existing server as `beezy-endodraft` with `VERCEL_API_SOCKET` pointing to an absolute `api.sock` path in a dedicated `0700` directory (currently `~/.local/share/boargames-funnel/`). `curl --unix-socket "$HOME/.local/share/boargames-funnel/api.sock" -i http://localhost/api/me` should return 404 without the proxy key. After an unclean shutdown, remove a stale socket only after confirming the old API process is stopped.
+2. Follow the isolated Docker instructions below to expose that socket. Do not use the host's `tailscale` CLI for any Funnel command.
+3. Set two **Production** server variables in the Vercel project: `BOARGAMES_API_URL` to the HTTPS origin printed by the container (no port if using 443) and `BOARGAMES_PROXY_KEY` to the 64-character value from `~/.local/share/boargames/proxy-key` on the VPS. Mark the latter sensitive. Never use a `VITE_` prefix, paste the key into chat, or commit it. The separate file named `key` must stay on the VPS.
 4. Deploy the changes through GitHub main (or redeploy after changing variables). Verify `https://boargames-gamma.vercel.app/api/me` returns JSON rather than 404/503, then test enrollment and a completed game. If the bridge is not configured, games still run as guests.
 5. For Google, authorize `https://boargames-gamma.vercel.app` as the JavaScript origin in Google Cloud, and set `GOOGLE_CLIENT_ID` in the VPS server environment. The tunnel URL is **not** a Google login origin.
 
+## Isolated Docker Funnel
+
+Run this from the repository as a Docker admin. The command uses the service account's numerical UID/GID and home directory, not the admin's home.
+
+```sh
+export BOAR_UID=$(id -u beezy-endodraft) BOAR_GID=$(id -g beezy-endodraft)
+export BOAR_SOCKET_DIR=/var/lib/beezy-endodraft/.local/share/boargames-funnel
+boar() { sudo --preserve-env=BOAR_UID,BOAR_GID,BOAR_SOCKET_DIR docker compose -f compose.funnel.yml "$@"; }
+boar up -d
+boar exec tailscale tailscale up --hostname=boargames-funnel --accept-dns=false --accept-routes=false
+```
+
+Open the login URL from the last command if prompted. Check `boar exec tailscale tailscale status` and confirm the local node is **boargames-funnel**, not the VPS node. Approve only that device for Funnel in the tailnet policy (the `funnel` node attribute can be scoped to a dedicated device tag). Do not grant the new device access to private services unless needed; it only needs Funnel. Then run:
+
+```sh
+boar exec tailscale tailscale funnel --bg --https=443 http://127.0.0.1:18183
+boar exec tailscale tailscale funnel status
+```
+
+The URL it prints is the Vercel upstream. Unauthenticated requests to that URL should get 404. The Docker stack publishes no ports and does not share the VPS network namespace, Tailscale daemon/socket, or Tailscale state. The relay sees only the dedicated Unix socket directory, not the database or keys. `boar down` stops only this stack; omit `-v` or the separate identity will be lost. Pin the container image versions/digests for a reproducible installation.
+
 ## Private VPS deployment
 
-The VPS runs `ORIGIN=http://100.114.84.17:8183 VERCEL_API_PORT=18183 node server.js` in the project directory as `beezy-endodraft`, bound to the Tailscale address only. The tailnet encrypts transport, but the browser sees HTTP: no Secure cookie flag, and other services on the same host can receive cookies on matching paths. Do not expose this listener to the public internet. The current background process is not a boot service; its PID and log are under `~/.local/share/boargames/`. Use a service manager for automatic restart.
+The VPS runs `ORIGIN=http://100.114.84.17:8183 VERCEL_API_SOCKET="$HOME/.local/share/boargames-funnel/api.sock" node server.js` in the project directory as `beezy-endodraft`, bound to the Tailscale address only. The tailnet encrypts transport, but the browser sees HTTP: no Secure cookie flag, and other services on the same host can receive cookies on matching paths. Do not expose this listener to the public internet. The current background process is not a boot service; its PID and log are under `~/.local/share/boargames/`. Use a service manager for automatic restart.
 
 `DATA_DIR` defaults to `~/.local/share/boargames/` outside the web root. Back up `games.sqlite` using SQLite's online backup API (or stop the server and copy the database including any WAL). Back up `key` separately and securely; it decrypts authenticator secrets. Never commit either. Pending five-minute challenges are lost on restart; users, sessions and scores persist. The app uses scrypt, six-digit TOTP, a rotating single-use recovery code and seven-day HttpOnly sessions. Email is a login identifier, not verified by mail; no password reset service is configured.
 
