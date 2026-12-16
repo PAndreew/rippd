@@ -21,6 +21,12 @@
         </svg>
         <h1>Boar<span>Games</span></h1>
       </header>
+      <section id="club" hidden>
+        <div class="actions"><button id="boards">🏆 Leaderboards</button><button id="account">Sign in</button></div>
+        <p id="status"></p>
+      </section>
+      <dialog id="panel"><button id="close" aria-label="Close">×</button><div id="content"></div><p role="alert" id="error"></p></dialog>
+      <script type="module" src="./lobby/club.js"></script>
       <h2>Choose a game</h2>
       <div class="games">
         <a href="/pharaoh/" aria-label="Play Pharaoh">

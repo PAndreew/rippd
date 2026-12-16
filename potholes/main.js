@@ -214,7 +214,10 @@ $("#audio").onclick = () => {
   else if (mode === "race") engine();
   $("#audio").blur();
 };
+import { begin, finish as submit } from '../ranking.js';
+let ticket;
 function start() {
+  ticket = begin('potholes');
   modal.close();
   resetControls();
   engine();
@@ -368,6 +371,8 @@ function ghost() {
   return [{ s, x, yaw, roll, lift, color: 3, model: pb.model }];
 }
 function finish() {
+  const p = cars[0];
+  submit(ticket, {players: count, track: t.id, model: p.model, ms: Math.round(p.time * 1000), holes: p.holes.size});
   resetControls();
   mode = "results";
   quiet();
@@ -516,4 +521,5 @@ prepare();
 audioLabel();
 mode = "menu";
 resize();
+$("#home").inert = false;
 requestAnimationFrame(loop);

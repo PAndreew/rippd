@@ -1,0 +1,135 @@
+#club,
+dialog {
+  text-align: center;
+  font-size: 14px;
+  color: #cbbfb2;
+}
+#club {
+  margin-top: 16px;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#status {
+  margin-top: 9px;
+}
+button,
+input {
+  font: inherit;
+  border: 1px solid #fff3;
+  border-radius: 12px;
+  padding: 10px 15px;
+  background: #ffffff09;
+  color: #fff4e3;
+}
+button {
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"],
+#account {
+  border-color: #f9ad6299;
+  color: #f9ad62;
+}
+button:disabled {
+  opacity: 0.6;
+}
+dialog {
+  background: #201f1e;
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
+  width: min(460px, 96vw);
+  padding: 28px 22px;
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #08090bc9;
+  backdrop-filter: blur(6px);
+}
+dialog h3 {
+  font:
+    700 24px "DM Sans",
+    sans-serif;
+  color: #fff4e3;
+  letter-spacing: -0.04em;
+  margin: 0 20px 16px;
+}
+dialog p:not(:empty),
+form {
+  margin: 14px 0;
+}
+#close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  background: none;
+  font-size: 22px;
+}
+label {
+  display: block;
+  text-align: left;
+  margin-bottom: 12px;
+}
+input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 16px;
+  background: #141414;
+}
+.primary {
+  background: #f9ad62;
+  color: #211912;
+  width: 100%;
+  font-size: 16px;
+}
+.primary:hover {
+  color: black;
+  background: #ffbc80;
+}
+#switch {
+  border: 0;
+  background: none;
+  color: #f9ad62;
+}
+#error {
+  color: #ffac98;
+}
+code {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+  padding: 14px;
+  color: #f9ad62;
+}
+#google {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+h4 {
+  text-align: left;
+  color: #f9ad62;
+  margin: 20px 0 6px;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  padding: 9px 0;
+  border-top: 1px solid #fff2;
+  color: #fff4e3;
+  overflow-wrap: anywhere;
+}
+.entry small {
+  grid-column: span 2;
+  color: #cbbfb2;
+}
+#tabs button {
+  padding: 9px 10px;
+}

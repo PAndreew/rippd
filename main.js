@@ -1,5 +1,15 @@
 import {start,move,winners} from './game.js'
 import {render} from './board.js'
+import {begin,finish} from './ranking.js'
+let ticket
+function rankHunt(g){
+ ticket=begin('pharaoh')
+ ticket?.then(({id})=>{
+   if(!id||game!==g||g.index===g.deck.length)return
+   g.runId=id
+   try{localStorage.pharaoh1=JSON.stringify(g)}catch{/* In-memory game only. */}
+ })
+}
 import {names,card} from './art.js'
 const $=id=>document.getElementById(id)
 const expand=$('expand')
@@ -32,6 +42,10 @@ function draw(message,from){
  const win=winners(g);$('result').textContent=g.players.length===1?'Hunt complete':win.length===1?`Player ${win[0]} wins!`:'Shared victory'
  $('final').textContent=g.players.map((p,i)=>`${player(i)}: ${p.score} points · ${p.cards} cards`).join(' / ')
  $('finish').showModal()
+ if(ticket){
+   finish(ticket,{players:g.players.length,deck:g.deck.length,points:g.players[0].score,cards:g.players[0].cards})
+   ticket=null
+ }
  }
 }
 function play(i){
@@ -52,5 +66,7 @@ $('board').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.i){e
 $('top').onclick=()=>{tilt=false;draw()};$('angle').onclick=()=>{tilt=true;draw()}
 $('help').onclick=()=>$('rules').showModal();$('new').onclick=()=>$('setup').showModal()
 $('again').onclick=()=>{$('finish').close();$('setup').showModal()}
-$('settings').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target);game=start(+data.get('people'),+data.get('length'));$('setup').close();draw()}
+$('settings').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target);game=start(+data.get('people'),+data.get('length'));rankHunt(game);$('setup').close();draw()}
+if(!saved)rankHunt(game)
+else if(saved.runId&&saved.index<saved.deck.length)ticket={id:saved.runId}
 draw()

@@ -1,3 +1,5 @@
+import { begin, finish } from '../ranking.js';
+let ticket;
 import { Arena, colors } from "./arena.js";
 import { render, reset } from "./render.js";
 const $ = (s) => document.querySelector(s);
@@ -135,6 +137,7 @@ $("#start").onclick = () => {
       (e) => e.value,
     ),
   };
+  ticket = begin('afterglow');
   scores = Array(count).fill(0);
   $("main").hidden = true;
   $("#game").hidden = false;
@@ -151,6 +154,7 @@ function overlay(title, label, color = "white") {
 function end(winner) {
   phase = "result";
   finished = winner && ++scores[winner.id] === 3;
+  if (finished) finish(ticket, {players: count, speed: config.speed, rounds: scores[0]});
   score();
   overlay(
     winner
@@ -171,7 +175,10 @@ $("#pause").onclick = pause;
 $("#next").onclick = () => {
   if (phase === "paused") play();
   else {
-    if (finished) scores.fill(0);
+    if (finished) {
+      scores.fill(0);
+      ticket = begin('afterglow');
+    }
     round();
   }
 };
