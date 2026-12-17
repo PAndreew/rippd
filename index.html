@@ -3,23 +3,34 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#0c0c0d" />
     <title>Rippd · Game lobby</title>
     <link rel="icon" type="image/svg+xml" href="/rippd-logo.svg" />
     <link rel="stylesheet" href="./lobby/style.css" />
   </head>
   <body>
-    <main>
+    <nav id="sticky-brand" aria-label="Rippd navigation" hidden>
+      <a class="sticky-wordmark" href="#lobby-brand"><img src="/rippd-logo.svg" width="28" height="21" alt="" />Rippd</a>
+      <details id="sticky-menu" hidden>
+        <summary aria-label="Menu">☰</summary>
+        <div class="menu-actions">
+          <button type="button" class="boards-button" data-action="boards">Leaderboards</button>
+          <button type="button" class="account-button" data-action="account">Sign in</button>
+        </div>
+      </details>
+    </nav>
+    <main id="lobby-brand">
       <header>
         <img src="/rippd-logo.svg" width="46" height="34" alt="" />
         <h1>Rippd</h1>
       </header>
       <section id="club" hidden>
-        <div class="actions"><button id="boards">🏆 Leaderboards</button><button id="account">Sign in</button></div>
+        <div class="actions"><button id="boards" class="boards-button">Leaderboards</button><button id="account" class="account-button">Sign in</button></div>
         <p id="status"></p>
       </section>
       <dialog id="panel"><button id="close" aria-label="Close">×</button><div id="content"></div><p role="alert" id="error"></p></dialog>
       <script type="module" src="./lobby/club.js"></script>
+      <script type="module" src="./lobby/sticky.js"></script>
       <h2>Choose a game</h2>
       <div class="games">
         <a href="/pharaoh/" aria-label="Play Pharaoh">
@@ -31,7 +42,7 @@
             <div class="meta">Memory <span>1–5 players</span></div>
             <h3>Pharaoh</h3>
             <p>Slide the pyramids and remember where the treasures hide.</p>
-            <strong>Play Pharaoh <span>→</span></strong>
+            <strong>Play Pharaoh <span class="play-caret" aria-hidden="true"></span></strong>
           </div>
         </a>
         <a href="/potholes/" aria-label="Play Potholes">
@@ -46,7 +57,7 @@
               Pick your line through the potholes. Race your ghost or challenge
               friends in split screen.
             </p>
-            <strong>Play Potholes <span>→</span></strong>
+            <strong>Play Potholes <span class="play-caret" aria-hidden="true"></span></strong>
           </div>
         </a>
         <a href="/snakez/" aria-label="Play Snakez">
@@ -61,7 +72,7 @@
               Cut off rivals with a neon trail. Blast an escape route or ghost
               through the grid.
             </p>
-            <strong>Play Snakez <span>→</span></strong>
+            <strong>Play Snakez <span class="play-caret" aria-hidden="true"></span></strong>
           </div>
         </a>
       </div>

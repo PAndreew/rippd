@@ -20,7 +20,7 @@ button,
 input {
   font: inherit;
   border: 1px solid #fff3;
-  border-radius: 12px;
+  border-radius: 0;
   padding: 10px 15px;
   background: #ffffff09;
   color: #fff4e3;
@@ -41,7 +41,7 @@ button:disabled {
 dialog {
   background: #201f1e;
   border: 1px solid #ffffff30;
-  border-radius: 22px;
+  border-radius: 0;
   width: min(460px, 96vw);
   padding: 28px 22px;
   max-height: 90dvh;
