@@ -30,8 +30,7 @@ button {
   cursor: pointer;
 }
 button:hover,
-button[aria-pressed="true"],
-#account {
+button[aria-pressed="true"] {
   border-color: #f9ad6299;
   color: #f9ad62;
 }

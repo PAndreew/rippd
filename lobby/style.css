@@ -1,6 +1,6 @@
 @import "@fontsource/dm-sans/latin-500.css";
 @import "@fontsource/dm-sans/latin-700.css";
-@import "@fontsource/barlow-condensed/latin-600-italic.css";
+@import "@fontsource/dm-sans/latin-700-italic.css";
 * {
   box-sizing: border-box;
 }
@@ -121,8 +121,8 @@ a:focus-visible {
   font-size: clamp(32px, 5vw, 48px);
 }
 h1, .games h3, .sticky-wordmark, .games strong {
-  font-family: "Barlow Condensed", sans-serif;
-  font-weight: 600;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
   font-style: italic;
   line-height: 1;
   text-transform: uppercase;
