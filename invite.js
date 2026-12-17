@@ -21,7 +21,7 @@ export function invite(game, start, receive) {
     button,a,input {box-sizing:border-box;display:block;width:100%;padding:12px;margin:8px 0;border:none;font:italic bold 17px Arial;cursor:pointer;background:#66ff00;color:#111;text-decoration:none}
     input {background:#28242e;color:white;font:14px monospace;user-select:all;cursor:text}
     a {color:#d7b8fa;background:none;font-size:15px} [hidden]{display:none}
-  </style><dialog aria-label="${title} online"><img alt="Rippd Rex: ${tease}" src="/invite-${game}.png"><section>
+  </style><dialog aria-label="${title} online"><img alt="Rippd Rex: ${tease}" src="/invite-${game}.png?v=2"><section>
     <p role="status"></p><div hidden><input readonly aria-label="Invite link"><button id="share">Share invite</button><button id="copy">Copy invite</button></div>
     <button hidden id="go"></button><small>1 vs 1 · Unranked · Direct connection<br>Only play with people you trust. Your network address may be visible to the other player.</small><a href="/">Back to lobby</a>
   </section></dialog>`;
