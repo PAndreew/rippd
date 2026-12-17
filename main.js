@@ -25,13 +25,13 @@ let saved,angle
 try{saved=JSON.parse(localStorage.getItem('pharaoh1'));angle=localStorage.angle}catch{/* Storage may be disabled for local files. */}
 let game=saved||start(2,36,true),tilt=angle!=='false',busy=false
 const colors=['#7ddac4','#ffb464','#bd9afa','#fa8998','#81bfff']
-const player=i=>game.players.length===1?'Solo':room&&i===+room.guest?`You (P${i+1})`:`Player ${i+1}`
+const player=i=>game.players.length===1?'Solo':room&&i===room.seat?`You (P${i+1})`:`Player ${i+1}`
 const dot=i=>`<span class="dot" style="--c:${colors[i]}"></span>`
 function draw(message,from){
  const g=game,c=g.deck[g.index]
  g.variants??=g.tiles.map((_,i)=>(i%8+Math.floor(i/8)*2)%3)
  if(!room)try{localStorage.pharaoh1=JSON.stringify(g);localStorage.angle=tilt}catch{/* Play without persistence. */}
- $('turn').textContent=g.players.length===1?'Solo score':room&&g.turn===+room.guest?'Your turn':`${player(g.turn)}’s turn`
+ $('turn').textContent=g.players.length===1?'Solo score':room&&g.turn===room.seat?'Your turn':`${player(g.turn)}’s turn`
  $('top').classList.toggle('on',!tilt);$('angle').classList.toggle('on',tilt)
  $('top').setAttribute('aria-pressed',!tilt);$('angle').setAttribute('aria-pressed',tilt)
  $('card').innerHTML=card(c||g.deck.at(-1))
@@ -49,8 +49,9 @@ function draw(message,from){
  }
  }
 }
-function play(i,remote=false){
- if(!Number.isInteger(i)||(!remote&&busy)|| (room && (game.turn===+room.guest)===remote))return
+function play(i,actor=room?.seat){
+ const remote=room && actor!==room.seat
+ if(!Number.isInteger(i)||(!remote&&busy)||(room && game.turn!==actor))return
  const old=game.gap,events=move(game,i)
  if(!events)return
  if(!remote)room?.send(i)
@@ -61,6 +62,7 @@ function play(i,remote=false){
  draw(storm?'Sandstorm! Board rotated clockwise. '+msg:msg,storm?undefined:old)
  if(storm)$('board').animate([{opacity:0,transform:'rotate(-90deg) scale(.6)'}, {opacity:1,transform:'none'}],{duration:600})
  setTimeout(()=>busy=false,storm?600:215)
+ return true
 }
 matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change',()=>render($('board'),game,tilt))
 $('board').onclick=e=>{const target=e.target.closest('[data-i]');if(target)play(+target.dataset.i)}
@@ -75,9 +77,9 @@ if(import.meta.env.MODE!=='standalone' && new URLSearchParams(location.search).h
  $('again').onclick=()=>location.assign('/')
  import('./invite.js').then(({invite})=>invite('pharaoh', session=>{
    room=session
-   game=start(2,12,false,seeded(room.seed))
+   game=start(room.count,12,false,seeded(room.seed))
    draw()
- }, i=>play(i,true)))
+ }, play))
 }else{
  if(!saved)rankHunt(game)
  else if(saved.runId&&saved.index<saved.deck.length)ticket={id:saved.runId}

@@ -33,26 +33,26 @@
       <script type="module" src="./lobby/sticky.js"></script>
       <section class="challenge" aria-label="Online multiplayer">
         <img src="/rex.svg?v=2" alt="Rippd Rex" width="124" height="100" />
-        <div><b>Challenge a friend</b><span>1 vs 1 online · Pick a game to send an invite</span></div>
-        <nav aria-label="Invite a friend"><a href="/pharaoh/?online">Pharaoh</a><a href="/potholes/?online">Potholes</a><a href="/snakez/?online">Snakez</a></nav>
+        <div><b>Challenge your friends</b><span>Find a game, then share one invite with the group.</span></div>
+        <label role="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="game-search" type="search" placeholder="Search games" aria-label="Search games" aria-controls="games" /></label>
       </section>
-      <h2>Choose a game</h2>
-      <div class="games">
-        <a href="/pharaoh/" aria-label="Play Pharaoh">
+      <h2 id="matches" aria-live="polite">Choose a game</h2>
+      <div class="games" id="games">
+        <article>
           <img
-            src="./lobby/pharaoh.webp"
+            loading="lazy" src="./lobby/pharaoh.webp"
             alt="Rows of carved pyramids on a wooden board"
           />
           <div class="info">
             <div class="meta">Memory <span>1–5 players</span></div>
             <h3>Pharaoh</h3>
             <p>Slide the pyramids and remember where the treasures hide.</p>
-            <strong>Play Pharaoh <span class="play-caret" aria-hidden="true"></span></strong>
+            <footer><a href="/pharaoh/" aria-label="Play Pharaoh">Play <span class="play-caret" aria-hidden="true"></span></a><a href="/pharaoh/?online" aria-label="Challenge friends to Pharaoh">Challenge</a></footer>
           </div>
-        </a>
-        <a href="/potholes/" aria-label="Play Potholes">
+        </article>
+        <article>
           <img
-            src="./lobby/potholes.webp"
+            loading="lazy" src="./lobby/potholes.webp"
             alt="A sports car approaching a broken stretch of mountain road"
           />
           <div class="info">
@@ -62,12 +62,12 @@
               Pick your line through the potholes. Race your ghost or challenge
               friends in split screen.
             </p>
-            <strong>Play Potholes <span class="play-caret" aria-hidden="true"></span></strong>
+            <footer><a href="/potholes/" aria-label="Play Potholes">Play <span class="play-caret" aria-hidden="true"></span></a><a href="/potholes/?online" aria-label="Challenge friends to Potholes">Challenge</a></footer>
           </div>
-        </a>
-        <a href="/snakez/" aria-label="Play Snakez">
+        </article>
+        <article>
           <img
-            src="./lobby/snakez.webp"
+            loading="lazy" src="./lobby/snakez.webp"
             alt="Cyan and orange light trails racing across a neon grid"
           />
           <div class="info">
@@ -77,9 +77,9 @@
               Cut off rivals with a neon trail. Blast an escape route or ghost
               through the grid.
             </p>
-            <strong>Play Snakez <span class="play-caret" aria-hidden="true"></span></strong>
+            <footer><a href="/snakez/" aria-label="Play Snakez">Play <span class="play-caret" aria-hidden="true"></span></a><a href="/snakez/?online" aria-label="Challenge friends to Snakez">Challenge</a></footer>
           </div>
-        </a>
+        </article>
       </div>
     </main>
   </body>

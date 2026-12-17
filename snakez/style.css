@@ -133,7 +133,7 @@ kbd {
   color: inherit;
   background: #101f2e;
   border: 1px solid #264053;
-  border-radius: 8px;
+  border-radius: 0;
   display: grid;
   place-items: center;
   height: 42px;
@@ -282,6 +282,7 @@ kbd:first-of-type {
 #scores {
   flex: 1;
   justify-content: space-around;
+  gap: 2px 8px;
   flex-wrap: wrap;
   font-weight: 700;
 }

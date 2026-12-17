@@ -38,8 +38,8 @@ export default defineConfig(({ mode }) =>
                   "</head>",
                   `
                 <meta property="og:title" content="${game[0].toUpperCase() + game.slice(1)} · Rippd">
-                <meta property="og:description" content="${tease} Play one-on-one online.">
-                <meta property="og:image" content="https://boargames-gamma.vercel.app/invite-${game}.png?v=2">
+                <meta property="og:description" content="${tease} Play online with friends.">
+                <meta property="og:image" content="https://boargames-gamma.vercel.app/invite-${game}.png?v=3">
                 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
                 <meta name="twitter:card" content="summary_large_image"></head>`,
                 );

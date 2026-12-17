@@ -1,9 +1,11 @@
 import { Peer } from "peerjs";
+import { createRoom } from "./room.js";
 
 // Only loaded on the online routes. The fragment never reaches link preview bots.
 export function invite(game, start, receive) {
   const id = location.hash.slice(1);
   const guest = !!id;
+  const limit = { pharaoh: 5, potholes: 3, snakez: 8 }[game];
   const title = game[0].toUpperCase() + game.slice(1);
   const tease = {
     pharaoh: "Bet you forgot where it was already.",
@@ -18,12 +20,12 @@ export function invite(game, start, receive) {
     dialog::backdrop {background:#08080af5}
     img {display:block;width:100%;height:auto}
     section {padding:20px} p {margin:0 auto 15px} small {color:#c6becf;display:block;margin:14px 0}
-    button,a,input {box-sizing:border-box;display:block;width:100%;padding:12px;margin:8px 0;border:none;font:italic bold 17px Arial;cursor:pointer;background:#66ff00;color:#111;text-decoration:none}
+    button,a,input {box-sizing:border-box;display:block;width:100%;padding:12px;margin:8px 0;border:none;border-radius:0;font:italic bold 17px Arial;cursor:pointer;background:#66ff00;color:#111;text-decoration:none}
     input {background:#28242e;color:white;font:14px monospace;user-select:all;cursor:text}
     a {color:#d7b8fa;background:none;font-size:15px} [hidden]{display:none}
-  </style><dialog aria-label="${title} online"><img alt="Rippd Rex: ${tease}" src="/invite-${game}.png?v=2"><section>
+  </style><dialog aria-label="${title} online"><img alt="Rippd Rex: ${tease}" src="/invite-${game}.png?v=3"><section>
     <p role="status"></p><div hidden><input readonly aria-label="Invite link"><button id="share">Share invite</button><button id="copy">Copy invite</button></div>
-    <button hidden id="go"></button><small>1 vs 1 · Unranked · Direct connection<br>Only play with people you trust. Your network address may be visible to the other player.</small><a href="/">Back to lobby</a>
+    <button hidden id="go"></button><small>2–${limit} players · Unranked · Direct connection<br>Only play with people you trust. Your network address may be visible to other players.</small><a href="/">Back to lobby</a>
   </section></dialog>`;
   const $ = (s) => root.querySelector(s),
     dialog = $("dialog"),
@@ -32,18 +34,37 @@ export function invite(game, start, receive) {
   dialog.oncancel = (e) => e.preventDefault();
   dialog.showModal();
   let peer,
-    channel,
     timer,
     ended = false,
     playing = false;
-  const send = (data) => {
-    if (channel?.open && !ended) channel.send(data);
-  };
+  const room = createRoom({
+    guest,
+    limit,
+    receive,
+    stop,
+    start(session) {
+      playing = true;
+      dialog.close();
+      start(session);
+    },
+    update(count, seat) {
+      const message = guest
+        ? "Waiting for the host to start…"
+        : count === limit
+          ? "Room full."
+          : "Share this link with friends and keep this tab open.";
+      status.textContent = `${count} / ${limit} players · You’re P${seat + 1}. ${message}`;
+      $("div").hidden = guest || count === limit;
+      go.hidden = guest || count < 2;
+      go.textContent = `Start ${title} with ${count} players`;
+    },
+  });
   function stop(
     message = "Connection lost. Create a fresh invite to play again.",
   ) {
     if (ended) return;
     ended = true;
+    room.close();
     clearTimeout(timer);
     peer?.destroy();
     $("div").hidden = true;
@@ -56,49 +77,10 @@ export function invite(game, start, receive) {
     document.querySelectorAll("dialog[open]").forEach((d) => d.close());
     dialog.showModal();
   }
-  function enter(seed) {
-    playing = true;
-    dialog.close();
-    start({ guest, send, seed });
-  }
   function connect(c) {
-    if (
-      channel ||
-      ended ||
-      c.metadata?.game !== game ||
-      c.serialization !== "json"
-    ) {
-      c.close();
-      return;
-    }
-    channel = c;
-    timer = setTimeout(
-      () => stop("Could not connect. Check the invite or try another network."),
-      20000,
-    );
-    c.on("error", () => stop());
-    c.on("close", () => stop());
-    c.on("open", () => {
-      clearTimeout(timer);
-      $("div").hidden = true;
-      status.textContent = guest
-        ? "Connected as P2. Waiting for the host to start…"
-        : "Player 2 is here. You’re P1.";
-      if (!guest) {
-        go.hidden = false;
-        go.textContent = "Start " + title;
-        go.onclick = () => {
-          const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-          send({ seed });
-          enter(seed);
-        };
-      }
-    });
-    c.on("data", (data) => {
-      if (ended) return;
-      if (playing) receive(data);
-      else if (guest && Number.isInteger(data?.seed)) enter(data.seed);
-    });
+    if (ended || c.metadata?.game !== game || c.serialization !== "json")
+      return c.close();
+    room.connect(c);
   }
   function open() {
     go.hidden = true;
@@ -118,7 +100,7 @@ export function invite(game, start, receive) {
       return stop("This browser cannot connect. Try a recent browser.");
     }
     peer.on("error", (e) => {
-      if (!channel?.open)
+      if (!room.connected && (guest || !peer.open))
         stop(
           e.type === "peer-unavailable"
             ? "This invite is no longer available. Ask for a new link."
@@ -126,7 +108,7 @@ export function invite(game, start, receive) {
         );
     });
     peer.on("disconnected", () => {
-      if (!channel?.open) stop();
+      if (!room.connected) stop();
     });
     peer.on("connection", (c) => (guest ? c.close() : connect(c)));
     peer.on("open", () => {
@@ -163,9 +145,8 @@ export function invite(game, start, receive) {
             "Copy the selected link and send it to your friend.";
         }
       };
-      $("div").hidden = false;
-      status.textContent =
-        "Send this invite to one friend. Keep this tab open while you wait.";
+      go.onclick = room.launch;
+      room.roster();
     });
   }
   window.addEventListener("pagehide", () => peer?.destroy());

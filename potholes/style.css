@@ -112,7 +112,7 @@ button {
     800 14px Barlow,
     sans-serif;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 0;
   padding: 0 6px;
   min-height: 44px;
   text-transform: uppercase;
@@ -211,7 +211,7 @@ em {
 #best {
   background: #101820ba;
   padding: 0 15px;
-  border-radius: 4px;
+  border-radius: 0;
   min-height: 36px;
   font-size: 11px;
 }
@@ -451,7 +451,7 @@ body.touch footer {
   align-items: stretch;
   background: #100e18c9;
   border-left: 3px solid #e98954;
-  border-radius: 4px;
+  border-radius: 0;
   box-shadow: 0 10px 24px #290a1022;
 }
 #switcher button {
@@ -521,7 +521,7 @@ body.touch .impact {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid #e8eee945;
-  border-radius: 4px;
+  border-radius: 0;
   background: #101820dc;
   color: inherit;
   text-decoration: none;

@@ -226,7 +226,7 @@ function syncCar(now) {
   lastSent = done ? Infinity : now;
   room.send([s, x, yaw, roll, lift, time, +brake, +done, holes.size]);
 }
-function opponent(data) {
+function opponent(data, seat) {
   if (
     mode !== "race" ||
     !Array.isArray(data) ||
@@ -236,17 +236,21 @@ function opponent(data) {
     return;
   const [s, x, yaw, roll, lift, time, brake, done, size] = data;
   if (s < 0 || s > t.length + 2 || time < 0 || !Number.isInteger(size)) return;
-  Object.assign(cars[1], {
-    s,
-    x,
-    yaw,
-    roll,
-    lift,
-    time,
-    brake,
-    done,
-    holes: { size },
-  });
+  Object.assign(
+    cars.find((c) => c.color === seat),
+    {
+      s,
+      x,
+      yaw,
+      roll,
+      lift,
+      time,
+      brake,
+      done,
+      holes: { size },
+    },
+  );
+  return true;
 }
 function start() {
   if (!room) ticket = begin("potholes");
@@ -264,7 +268,7 @@ function start() {
     ...car((i - (count - 1) / 2) * 3, setup),
     color: i,
   }));
-  if (room?.guest) cars.reverse();
+  if (room?.guest) cars.unshift(...cars.splice(room.seat, 1));
   record();
   $("#home").hidden = true;
   $("#hud").hidden = $("#pause").hidden = false;
@@ -584,11 +588,8 @@ if (new URLSearchParams(location.search).has("online")) {
     "potholes",
     (session) => {
       room = session;
-      count = 2;
-      setups = [
-        [3, 3, 3, 0],
-        [3, 3, 3, 0],
-      ];
+      count = room.count;
+      setups = Array.from({ length: count }, () => [3, 3, 3, 0]);
       start();
     },
     opponent,

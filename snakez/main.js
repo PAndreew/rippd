@@ -7,7 +7,7 @@ const rankingKey = "afterglow";
 import { seeded } from "../random.js";
 let ticket,
   room,
-  remoteTurn = 0,
+  remoteTurns = [],
   lastTurn = 0,
   roundNumber = 0;
 const $ = (s) => document.querySelector(s);
@@ -104,7 +104,7 @@ function score() {
   $("#scores").innerHTML = scores
     .map(
       (n, i) =>
-        `<span style="color:${colors[i]}">P${i + 1} · ${n}${room ? (i === +room.guest ? " · You" + (mobile ? "" : " ← →") : "") : mobile ? "" : `<small>${keys[i].join(" ")}</small>`}</span>`,
+        `<span style="color:${colors[i]}">P${i + 1} · ${n}${room ? (i === room.seat ? " · You" + (mobile ? "" : " ← →") : "") : mobile ? "" : `<small>${keys[i].join(" ")}</small>`}</span>`,
     )
     .join("");
 }
@@ -132,7 +132,8 @@ function round() {
   const field = $("#field"),
     scale = 640 / Math.min(field.clientWidth, field.clientHeight);
   if (room) {
-    remoteTurn = lastTurn = 0;
+    remoteTurns = Array(count).fill(0);
+    lastTurn = 0;
     config.random = seeded(room.seed + roundNumber++);
     if (!room.guest) room.send("round");
   }
@@ -253,10 +254,10 @@ function frame(now) {
       turns = keys.map(([l, r]) => down(r) - down(l));
     if (room) {
       turns[0] = steering();
-      turns[1] = remoteTurn;
+      for (let i = 1; i < count; i++) turns[i] = remoteTurns[i];
     }
     while (elapsed >= arena.dt) {
-      if (room) room.send([turns[0], turns[1]]);
+      if (room) room.send(turns.slice(0, count));
       elapsed -= arena.dt;
       let alive = arena.step(turns);
       if (alive.length <= 1) {
@@ -276,22 +277,27 @@ function steering() {
 }
 // Only the host advances the clock. Replay each accepted steering pair, not
 // animation frames, so different display refresh rates don't change the trail.
-function receive(data) {
+function receive(data, seat) {
   if (!room.guest) {
-    if ([-1, 0, 1].includes(data)) remoteTurn = data;
+    if ([-1, 0, 1].includes(data)) remoteTurns[seat] = data;
   } else if (data === "round" && phase !== "play") {
     if (finished) scores.fill(0);
     round();
   } else if (phase === "play") {
     if (
       Array.isArray(data) &&
-      data.length === 2 &&
+      data.length === count &&
       data.every((n) => [-1, 0, 1].includes(n))
     ) {
       arena.step(data);
       render(arena, 0);
     } else if (Number.isFinite(data?.countdown)) render(arena, data.countdown);
-    else if ([-1, 0, 1].includes(data?.winner)) end(arena.riders[data.winner]);
+    else if (
+      Number.isInteger(data?.winner) &&
+      data.winner >= -1 &&
+      data.winner < count
+    )
+      end(arena.riders[data.winner]);
   }
 }
 function relay() {
@@ -306,14 +312,15 @@ if (new URLSearchParams(location.search).has("online")) {
       "snakez",
       (session) => {
         room = session;
+        count = room.count;
         config = {
-          count: 2,
+          count,
           speed: 140,
           walls: true,
           gaps: true,
           powers: ["bomb", "ghost"],
         };
-        scores = [0, 0];
+        scores = Array(count).fill(0);
         $("main").hidden = true;
         $("#game").hidden = false;
         $("#pause").textContent = "×";
@@ -322,7 +329,7 @@ if (new URLSearchParams(location.search).has("online")) {
         $("#pause").onclick = $("#back").onclick = () => location.assign("/");
         document
           .querySelectorAll(".pads button")
-          .forEach((b) => b.style.setProperty("--c", colors[+room.guest]));
+          .forEach((b) => b.style.setProperty("--c", colors[room.seat]));
         if (room.guest) {
           $("#next").disabled = true;
           requestAnimationFrame(relay);
