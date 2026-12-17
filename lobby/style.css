@@ -267,10 +267,10 @@ button.account-button:hover { background: #e5cffd; }
 .menu-actions button, .menu-actions button:hover {
   border: 0;
   background: transparent;
-  color: var(--rippd-green);
+  color: #fff;
   text-align: left;
 }
-.menu-actions button.account-button, .menu-actions button.account-button:hover {
+.menu-actions button.sign-in, .menu-actions button.sign-in:hover {
   color: var(--rippd-purple);
 }
 .menu-actions button:hover { text-decoration: underline; }

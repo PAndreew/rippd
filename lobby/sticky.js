@@ -6,6 +6,7 @@ const menuAccount = menu.querySelector('[data-action="account"]');
 const updateMenu = () => {
   menu.hidden = club.hidden;
   menuAccount.textContent = account.textContent;
+  menuAccount.classList.toggle("sign-in", account.textContent.startsWith("Sign in"));
 };
 new MutationObserver(updateMenu).observe(club, {
   attributes: true,

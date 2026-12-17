@@ -133,13 +133,12 @@ h4 {
   padding: 9px 10px;
 }
 
-/* Keep auth copy green, with dark text on the pastel primary action. */
-#panel, #panel :is(h3, p, label, input, button) {
-  color: var(--rippd-green);
-}
-#panel button.primary {
+#panel[data-mode="auth"],
+#panel[data-mode="auth"] :is(h3, p, label, input, button) { color: #fff; }
+#panel[data-mode="auth"] .create-account { color: var(--rippd-green); }
+#panel[data-mode="auth"] button.primary {
   border: 0;
   background: var(--rippd-purple);
   color: #000;
 }
-#panel button.primary:hover { background: #e5cffd; }
+#panel[data-mode="auth"] button.primary:hover { background: #e5cffd; }

@@ -7,7 +7,8 @@ let me;
 function report(e) {
   $("#error").textContent = e.message;
 }
-function show(html) {
+function show(html, mode = "") {
+  panel.dataset.mode = mode;
   content.innerHTML = html;
   $("#error").textContent = "";
   if (!panel.open) panel.showModal();
@@ -39,7 +40,8 @@ $("#account").onclick = async () => {
 };
 function auth(join) {
   show(
-    `<h3>${join ? "Create account" : "Sign in"}</h3><p>Use your authenticator app for the second step.</p><form>${join ? '<label>Public player name<input name="alias" autocomplete="nickname" required pattern="[A-Za-z0-9_\\-]{3,20}" placeholder="3–20 letters, digits, _ or -"></label>' : ""}<label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label><label>Password<input type="password" name="password" autocomplete="${join ? "new" : "current"}-password" required minlength="12" maxlength="256" placeholder="At least 12 characters"></label><button class="primary">Continue</button></form><button id="switch">${join ? "Already registered? Sign in" : "Create account"}</button><div id="google"></div>`,
+    `<h3${join ? ' class="create-account"' : ""}>${join ? "Create account" : "Sign in"}</h3><p>Use your authenticator app for the second step.</p><form>${join ? '<label>Public player name<input name="alias" autocomplete="nickname" required pattern="[A-Za-z0-9_\\-]{3,20}" placeholder="3–20 letters, digits, _ or -"></label>' : ""}<label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label><label>Password<input type="password" name="password" autocomplete="${join ? "new" : "current"}-password" required minlength="12" maxlength="256" placeholder="At least 12 characters"></label><button class="primary">Continue</button></form><button id="switch"${join ? "" : ' class="create-account"'}>${join ? "Already registered? Sign in" : "Create account"}</button><div id="google"></div>`,
+    "auth",
   );
   $("#switch").onclick = () => auth(!join);
   const form = $("form");
@@ -110,7 +112,7 @@ async function googleButton(box) {
 }
 function verify({ id, qr, secret }) {
   show(
-    `<h3>${qr ? "Set up two-factor sign-in" : "Two-factor sign-in"}</h3>${qr ? '<p>Scan with your authenticator app or enter this setup key. Keep it private.</p><img width="194" alt="Authenticator setup"><code></code>' : "<p>Enter your authenticator code or one-time recovery code.</p>"}<form><label>Verification code<input required autocomplete="one-time-code" ${qr ? 'inputmode="numeric"' : ""} maxlength="24"></label><button class="primary">Verify</button></form><button id="switch">Start again</button>`,
+    `<h3>${qr ? "Set up two-factor sign-in" : "Two-factor sign-in"}</h3>${qr ? '<p>Scan with your authenticator app or enter this setup key. Keep it private.</p><img width="194" alt="Authenticator setup"><code></code>' : "<p>Enter your authenticator code or one-time recovery code.</p>"}<form><label>Verification code<input required autocomplete="one-time-code" ${qr ? 'inputmode="numeric"' : ""} maxlength="24"></label><button class="primary">Verify</button></form><button id="switch"${join ? "" : ' class="create-account"'}>Start again</button>`,
   );
   if (qr) {
     $("dialog img").src = qr;
