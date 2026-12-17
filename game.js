@@ -1,10 +1,10 @@
-function shuffle(items){
-  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+export function start(count=2,length=36,firstDeal=false,random=Math.random){
+ function shuffle(items){
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
   return items
 }
-export function start(count=2,length=36,firstDeal=false){
   const tiles=shuffle(Array.from({length:47},(_,i)=>i%3))
-  const gap=Math.random()<.5?19:28
+  const gap=random()<.5?19:28
   tiles.splice(gap,0,null)
   const hidden=Array(48).fill(null)
   shuffle([...Array(12).keys()]).forEach((id,i)=>{

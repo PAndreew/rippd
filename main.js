@@ -1,7 +1,8 @@
 import {start,move,winners} from './game.js'
 import {render} from './board.js'
 import {begin,finish} from './ranking.js'
-let ticket
+import {seeded} from './random.js'
+let ticket, room
 function rankHunt(g){
  ticket=begin('pharaoh')
  ticket?.then(({id})=>{
@@ -24,13 +25,13 @@ let saved,angle
 try{saved=JSON.parse(localStorage.getItem('pharaoh1'));angle=localStorage.angle}catch{/* Storage may be disabled for local files. */}
 let game=saved||start(2,36,true),tilt=angle!=='false',busy=false
 const colors=['#7ddac4','#ffb464','#bd9afa','#fa8998','#81bfff']
-const player=i=>game.players.length===1?'Solo':`Player ${i+1}`
+const player=i=>game.players.length===1?'Solo':room&&i===+room.guest?`You (P${i+1})`:`Player ${i+1}`
 const dot=i=>`<span class="dot" style="--c:${colors[i]}"></span>`
 function draw(message,from){
  const g=game,c=g.deck[g.index]
  g.variants??=g.tiles.map((_,i)=>(i%8+Math.floor(i/8)*2)%3)
- try{localStorage.pharaoh1=JSON.stringify(g);localStorage.angle=tilt}catch{/* Play without persistence. */}
- $('turn').textContent=g.players.length===1?'Solo score':`${player(g.turn)}’s turn`
+ if(!room)try{localStorage.pharaoh1=JSON.stringify(g);localStorage.angle=tilt}catch{/* Play without persistence. */}
+ $('turn').textContent=g.players.length===1?'Solo score':room&&g.turn===+room.guest?'Your turn':`${player(g.turn)}’s turn`
  $('top').classList.toggle('on',!tilt);$('angle').classList.toggle('on',tilt)
  $('top').setAttribute('aria-pressed',!tilt);$('angle').setAttribute('aria-pressed',tilt)
  $('card').innerHTML=card(c||g.deck.at(-1))
@@ -48,10 +49,11 @@ function draw(message,from){
  }
  }
 }
-function play(i){
- if(busy)return
+function play(i,remote=false){
+ if(!Number.isInteger(i)||(!remote&&busy)|| (room && (game.turn===+room.guest)===remote))return
  const old=game.gap,events=move(game,i)
  if(!events)return
+ if(!remote)room?.send(i)
  game.variants[old]=game.variants[i]
  busy=true
  const storm=events.some(e=>e.storm)
@@ -67,6 +69,17 @@ $('top').onclick=()=>{tilt=false;draw()};$('angle').onclick=()=>{tilt=true;draw(
 $('help').onclick=()=>$('rules').showModal();$('new').onclick=()=>$('setup').showModal()
 $('again').onclick=()=>{$('finish').close();$('setup').showModal()}
 $('settings').onsubmit=e=>{e.preventDefault();const data=new FormData(e.target);game=start(+data.get('people'),+data.get('length'));rankHunt(game);$('setup').close();draw()}
-if(!saved)rankHunt(game)
-else if(saved.runId&&saved.index<saved.deck.length)ticket={id:saved.runId}
-draw()
+if(import.meta.env.MODE!=='standalone' && new URLSearchParams(location.search).has('online')){
+ $('new').hidden=true
+ $('again').textContent='Back to lobby'
+ $('again').onclick=()=>location.assign('/')
+ import('./invite.js').then(({invite})=>invite('pharaoh', session=>{
+   room=session
+   game=start(2,12,false,seeded(room.seed))
+   draw()
+ }, i=>play(i,true)))
+}else{
+ if(!saved)rankHunt(game)
+ else if(saved.runId&&saved.index<saved.deck.length)ticket={id:saved.runId}
+ draw()
+}

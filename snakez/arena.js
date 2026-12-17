@@ -10,11 +10,16 @@ export const colors = [
 ];
 export const blast = 100;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const delay = () => 3 + Math.random() * 4;
-const solidLength = () => 115 + Math.floor(Math.random() * 90);
+const delay = (random) => 3 + random() * 4;
+const solidLength = (random) => 115 + Math.floor(random() * 90);
 // Two world units per tick keeps collision accuracy and turn radius independent of speed.
 export class Arena {
-  constructor(w, h, { count, speed, walls, gaps, powers }) {
+  constructor(
+    w,
+    h,
+    { count, speed, walls, gaps, powers, random = Math.random },
+  ) {
+    this.random = random;
     Object.assign(this, {
       w,
       h,
@@ -30,8 +35,8 @@ export class Arena {
     this.rebuild = false;
     this.items = [];
     this.effects = [];
-    this.next = { bomb: Math.random() * 1.5, ghost: Math.random() * 1.5 };
-    const offset = Math.random() * Math.PI * 2;
+    this.next = { bomb: random() * 1.5, ghost: random() * 1.5 };
+    const offset = random() * Math.PI * 2;
     this.riders = colors.slice(0, count).map((color, id) => {
       let a = offset + (id * 2 * Math.PI) / count;
       return {
@@ -42,7 +47,7 @@ export class Arena {
         angle: a + Math.PI + 0.55,
         alive: true,
         ghost: 0,
-        solid: solidLength(),
+        solid: solidLength(random),
         gap: 0,
       };
     });
@@ -79,8 +84,8 @@ export class Arena {
     for (let i = 0; i < 50; i++) {
       let item = {
         type,
-        x: 30 + Math.random() * (this.w - 60),
-        y: 30 + Math.random() * (this.h - 60),
+        x: 30 + this.random() * (this.w - 60),
+        y: 30 + this.random() * (this.h - 60),
         expires: this.time + 12,
       };
       if (
@@ -117,7 +122,7 @@ export class Arena {
         !this.items.some((i) => i.type === type)
       ) {
         this.spawn(type);
-        this.next[type] = this.time + delay();
+        this.next[type] = this.time + delay(this.random);
       }
     let active = this.riders.filter((r) => r.alive);
     for (let r of active) {
@@ -137,7 +142,7 @@ export class Arena {
       let r = active.find((p) => distance(p, item) < 20);
       if (!r) return true;
       this.collect(r, item);
-      this.next[item.type] = this.time + delay();
+      this.next[item.type] = this.time + delay(this.random);
       return false;
     });
     // Resolve all heads against the same board before laying any new trail.
@@ -159,7 +164,7 @@ export class Arena {
       if (!r.alive || r.ghost > this.time) continue;
       if (this.gaps && --r.solid <= 0) {
         r.gap = 16;
-        r.solid = solidLength();
+        r.solid = solidLength(this.random);
       }
       if (r.gap) r.gap--;
       else this.mark(r);

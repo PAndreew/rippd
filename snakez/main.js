@@ -4,7 +4,12 @@ import { render, reset } from "./render.js";
 
 // Keep the existing API key so the rename doesn't split leaderboard history.
 const rankingKey = "afterglow";
-let ticket;
+import { seeded } from "../random.js";
+let ticket,
+  room,
+  remoteTurn = 0,
+  lastTurn = 0,
+  roundNumber = 0;
 const $ = (s) => document.querySelector(s);
 const mobile =
   matchMedia("(pointer:coarse)").matches ||
@@ -99,7 +104,7 @@ function score() {
   $("#scores").innerHTML = scores
     .map(
       (n, i) =>
-        `<span style="color:${colors[i]}">P${i + 1} · ${n}${mobile ? "" : `<small>${keys[i].join(" ")}</small>`}</span>`,
+        `<span style="color:${colors[i]}">P${i + 1} · ${n}${room ? (i === +room.guest ? " · You" + (mobile ? "" : " ← →") : "") : mobile ? "" : `<small>${keys[i].join(" ")}</small>`}</span>`,
     )
     .join("");
 }
@@ -121,16 +126,23 @@ function play() {
   elapsed = 0;
   last = performance.now();
   render(arena, countdown);
-  pending = requestAnimationFrame(frame);
+  if (!room?.guest) pending = requestAnimationFrame(frame);
 }
 function round() {
   const field = $("#field"),
     scale = 640 / Math.min(field.clientWidth, field.clientHeight);
-  arena = new Arena(
-    Math.round(field.clientWidth * scale),
-    Math.round(field.clientHeight * scale),
-    config,
-  );
+  if (room) {
+    remoteTurn = lastTurn = 0;
+    config.random = seeded(room.seed + roundNumber++);
+    if (!room.guest) room.send("round");
+  }
+  arena = room
+    ? new Arena(800, 640, config)
+    : new Arena(
+        Math.round(field.clientWidth * scale),
+        Math.round(field.clientHeight * scale),
+        config,
+      );
   reset(arena);
   fit();
   score();
@@ -157,14 +169,16 @@ function overlay(title, label, color = "white") {
   release();
   $("#overlay h2").textContent = title;
   $("#overlay h2").style.color = color;
-  $("#next").textContent = label;
+  $("#next").textContent = room?.guest ? "Waiting for host…" : label;
   $("#overlay").hidden = false;
   $("#next").focus();
 }
 function end(winner) {
   phase = "result";
   finished = winner && ++scores[winner.id] === 3;
-  if (finished) finish(ticket, {players: count, speed: config.speed, rounds: scores[0]});
+  if (room && !room.guest) room.send({ winner: winner?.id ?? -1 });
+  if (finished && !room)
+    finish(ticket, { players: count, speed: config.speed, rounds: scores[0] });
   score();
   overlay(
     winner
@@ -176,6 +190,7 @@ function end(winner) {
 }
 let pending;
 function pause() {
+  if (room) return release();
   if (phase !== "play") return;
   cancelAnimationFrame(pending);
   phase = "paused";
@@ -187,7 +202,7 @@ $("#next").onclick = () => {
   else {
     if (finished) {
       scores.fill(0);
-      ticket = begin(rankingKey);
+      if (!room) ticket = begin(rankingKey);
     }
     round();
   }
@@ -227,14 +242,21 @@ function frame(now) {
   let delta = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (countdown > 0) {
+    const previous = Math.ceil(countdown);
     countdown = Math.max(0, countdown - delta);
+    if (room && previous !== Math.ceil(countdown)) room.send({ countdown });
     render(arena, countdown);
   } else {
     elapsed += delta;
     const down = (k) =>
         Number(held.has(k) || [...pointers.values()].includes(k)),
       turns = keys.map(([l, r]) => down(r) - down(l));
+    if (room) {
+      turns[0] = steering();
+      turns[1] = remoteTurn;
+    }
     while (elapsed >= arena.dt) {
+      if (room) room.send([turns[0], turns[1]]);
       elapsed -= arena.dt;
       let alive = arena.step(turns);
       if (alive.length <= 1) {
@@ -246,4 +268,67 @@ function frame(now) {
     render(arena, 0);
   }
   pending = requestAnimationFrame(frame);
+}
+
+function steering() {
+  const down = (k) => held.has(k) || [...pointers.values()].includes(k);
+  return Number(down("D") || down("→")) - Number(down("A") || down("←"));
+}
+// Only the host advances the clock. Replay each accepted steering pair, not
+// animation frames, so different display refresh rates don't change the trail.
+function receive(data) {
+  if (!room.guest) {
+    if ([-1, 0, 1].includes(data)) remoteTurn = data;
+  } else if (data === "round" && phase !== "play") {
+    if (finished) scores.fill(0);
+    round();
+  } else if (phase === "play") {
+    if (
+      Array.isArray(data) &&
+      data.length === 2 &&
+      data.every((n) => [-1, 0, 1].includes(n))
+    ) {
+      arena.step(data);
+      render(arena, 0);
+    } else if (Number.isFinite(data?.countdown)) render(arena, data.countdown);
+    else if ([-1, 0, 1].includes(data?.winner)) end(arena.riders[data.winner]);
+  }
+}
+function relay() {
+  const turn = steering();
+  if (turn !== lastTurn) room.send((lastTurn = turn));
+  requestAnimationFrame(relay);
+}
+if (new URLSearchParams(location.search).has("online")) {
+  $("main").inert = true;
+  import("../invite.js").then(({ invite }) =>
+    invite(
+      "snakez",
+      (session) => {
+        room = session;
+        config = {
+          count: 2,
+          speed: 140,
+          walls: true,
+          gaps: true,
+          powers: ["bomb", "ghost"],
+        };
+        scores = [0, 0];
+        $("main").hidden = true;
+        $("#game").hidden = false;
+        $("#pause").textContent = "×";
+        $("#pause").setAttribute("aria-label", "Leave match");
+        $("#back").textContent = "Leave";
+        $("#pause").onclick = $("#back").onclick = () => location.assign("/");
+        document
+          .querySelectorAll(".pads button")
+          .forEach((b) => b.style.setProperty("--c", colors[+room.guest]));
+        if (room.guest) {
+          $("#next").disabled = true;
+          requestAnimationFrame(relay);
+        } else round();
+      },
+      receive,
+    ),
+  );
 }

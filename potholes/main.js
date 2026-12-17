@@ -214,10 +214,42 @@ $("#audio").onclick = () => {
   else if (mode === "race") engine();
   $("#audio").blur();
 };
-import { begin, finish as submit } from '../ranking.js';
-let ticket;
+import { begin, finish as submit } from "../ranking.js";
+let ticket,
+  room,
+  lastSent = -1;
+const leave = () => location.assign("/");
+// No contact in rally: simulate only the local car and stream the opponent's pose.
+function syncCar(now) {
+  const { s, x, yaw, roll, lift, time, brake, done, holes } = cars[0];
+  if (lastSent === Infinity || (!done && now - lastSent < 40)) return;
+  lastSent = done ? Infinity : now;
+  room.send([s, x, yaw, roll, lift, time, +brake, +done, holes.size]);
+}
+function opponent(data) {
+  if (
+    mode !== "race" ||
+    !Array.isArray(data) ||
+    data.length !== 9 ||
+    !data.every((v) => Number.isFinite(v) && Math.abs(v) < 100000)
+  )
+    return;
+  const [s, x, yaw, roll, lift, time, brake, done, size] = data;
+  if (s < 0 || s > t.length + 2 || time < 0 || !Number.isInteger(size)) return;
+  Object.assign(cars[1], {
+    s,
+    x,
+    yaw,
+    roll,
+    lift,
+    time,
+    brake,
+    done,
+    holes: { size },
+  });
+}
 function start() {
-  ticket = begin('potholes');
+  if (!room) ticket = begin("potholes");
   modal.close();
   resetControls();
   engine();
@@ -232,21 +264,30 @@ function start() {
     ...car((i - (count - 1) / 2) * 3, setup),
     color: i,
   }));
+  if (room?.guest) cars.reverse();
   record();
   $("#home").hidden = true;
   $("#hud").hidden = $("#pause").hidden = false;
-  $("#touch").hidden = count > 1 || !matchMedia("(any-pointer:coarse)").matches;
+  if (room) {
+    $("#pause").textContent = "×";
+    $("#pause").setAttribute("aria-label", "Leave race");
+    $("#pause").onclick = leave;
+  }
+  $("#touch").hidden =
+    (!room && count > 1) || !matchMedia("(any-pointer:coarse)").matches;
   document.body.classList.toggle("touch", !$("#touch").hidden);
   $("#hud").innerHTML = cars
+    .slice(0, room ? 1 : count)
     .map(
       (_, i) =>
-        `<div class="view" style="left:${(i * 100) / count}%;width:${100 / count}%"><div class="bar"><div></div></div><header><span class="unit" style="color:${colors[i]};background:#101820dc;padding:6px 9px;border-radius:3px">P${i + 1} · ${t.name}</span><strong></strong><span class="unit">${count === 1 && records[t.id] ? "PB " + fmt(records[t.id].time) : ["↑ ↓ ← →", "W S A D", "I K J L"][i]}</span></header><div class="status"></div><div class="impact"></div><footer></footer><div class="speed"></div></div>`,
+        `<div class="view" style="left:${(i * 100) / count}%;width:${room ? 100 : 100 / count}%"><div class="bar"><div></div></div><header><span class="unit" style="color:${colors[cars[i].color]};background:#101820dc;padding:6px 9px;border-radius:3px">P${cars[i].color + 1} · ${t.name}</span><strong></strong><span class="unit">${count === 1 && records[t.id] ? "PB " + fmt(records[t.id].time) : ["↑ ↓ ← →", "W S A D", "I K J L"][i]}</span></header><div class="status"></div><div class="impact"></div><footer></footer><div class="speed"></div></div>`,
     )
     .join("");
   paint();
 }
 $("#start").onclick = start;
 function pause() {
+  if (room) return resetControls();
   if (mode !== "race") return;
   mode = "pause";
   quiet();
@@ -265,6 +306,7 @@ function resume() {
 $("#pause").onclick = pause;
 modal.oncancel = (e) => {
   e.preventDefault();
+  if (room) return;
   if (mode === "pause") resume();
   else {
     modal.close();
@@ -281,7 +323,7 @@ onkeydown = (e) => {
   if (e.repeat) return;
   if (mode === "race") {
     if (["Escape", "KeyP"].includes(e.code)) pause();
-    else if (e.code === "KeyR") start();
+    else if (!room && e.code === "KeyR") start();
     else keys.add(e.code);
     e.preventDefault();
   } else if (mode === "pause" && e.code === "KeyP") resume();
@@ -341,7 +383,7 @@ function input(i, pad) {
         +(
           keys.has(k) ||
           held.has(k) ||
-          (count === 1 && keys.has(keysets[1][j]))
+          ((room || count === 1) && keys.has(keysets[1][j]))
         ),
     ),
     axis = pad?.axes[0] || 0;
@@ -372,7 +414,14 @@ function ghost() {
 }
 function finish() {
   const p = cars[0];
-  submit(ticket, {players: count, track: t.id, model: p.model, ms: Math.round(p.time * 1000), holes: p.holes.size});
+  if (!room)
+    submit(ticket, {
+      players: count,
+      track: t.id,
+      model: p.model,
+      ms: Math.round(p.time * 1000),
+      holes: p.holes.size,
+    });
   resetControls();
   mode = "results";
   quiet();
@@ -397,10 +446,12 @@ function finish() {
       (count > 1
         ? ""
         : `<p>${pb ? "Previous best: " + fmt(pb.time) : "Your first ghost is ready."}${persist ? "" : " Ghost kept for this session only."}</p>`),
-    [
-      ["Race again", start],
-      ["Main menu", menu],
-    ],
+    room
+      ? [["Back to lobby", leave]]
+      : [
+          ["Race again", start],
+          ["Main menu", menu],
+        ],
   );
 }
 // Compare elapsed times at the same distance, even when the ghost is out of sight.
@@ -432,9 +483,10 @@ function split(c) {
 }
 function paint() {
   const H = canvas.height,
-    W = canvas.width / count,
+    W = room ? canvas.width : canvas.width / count,
     replay = ghost();
   cars.forEach((c, i) => {
+    if (room && i) return;
     g.save();
     g.translate(i * W, 0);
     g.beginPath();
@@ -464,7 +516,9 @@ function paint() {
       c.feedback && c.loss > 0.45 ? `−${Math.round(c.loss * 3.6)} km/h` : "";
     impact.style.opacity = clamp(c.feedback * 4, 0, 1);
     view.querySelector(".status").textContent = c.done
-      ? "Finished"
+      ? room
+        ? "Waiting for rival"
+        : "Finished"
       : clock < 0
         ? Math.ceil(-clock)
         : clock < 0.7
@@ -493,11 +547,13 @@ function loop(now) {
     clock += dt;
     if (clock < 0) continue;
     cars.forEach((c, i) => {
+      if (room && i) return;
       c.brake = inputs[i][2] > 0.1;
       step(t, c, ...inputs[i], dt);
     });
     if (count === 1 && Math.floor(cars[0].time * 20 + 1e-6) >= frames.length)
       record();
+    if (room) syncCar(now);
     if (cars.every((c) => c.done)) {
       paint();
       finish();
@@ -521,5 +577,21 @@ prepare();
 audioLabel();
 mode = "menu";
 resize();
-$("#home").inert = false;
+if (new URLSearchParams(location.search).has("online")) {
+  mode = "waiting";
+  const { invite } = await import("../invite.js");
+  invite(
+    "potholes",
+    (session) => {
+      room = session;
+      count = 2;
+      setups = [
+        [3, 3, 3, 0],
+        [3, 3, 3, 0],
+      ];
+      start();
+    },
+    opponent,
+  );
+} else $("#home").inert = false;
 requestAnimationFrame(loop);
