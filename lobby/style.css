@@ -1,6 +1,10 @@
 @import "@fontsource/dm-sans/latin-500.css";
 @import "@fontsource/dm-sans/latin-700.css";
 @import "@fontsource/dm-sans/latin-700-italic.css";
+:root {
+  --rippd-green: #66ff00;
+  --rippd-purple: #d7b8fa;
+}
 * {
   box-sizing: border-box;
 }
@@ -125,8 +129,8 @@ h1, .games h3, .sticky-wordmark, .games strong {
   font-weight: 700;
   font-style: italic;
   line-height: 1;
-  text-transform: uppercase;
 }
+h1, .sticky-wordmark { text-transform: uppercase; }
 
 p {
   color: #d2cac0;
@@ -137,13 +141,10 @@ strong {
   margin-top: auto;
   padding: 12px 18px;
   font-size: 17px;
-  background: var(--play-green);
+  background: #fff;
   color: #000;
   border-radius: 0;
 }
-.games > a:nth-child(1) { --play-green: #66ff00; }
-.games > a:nth-child(2) { --play-green: #a4eb45; }
-.games > a:nth-child(3) { --play-green: #41dc91; }
 .play-caret {
   width: 0.55em;
   height: 0.55em;
@@ -227,6 +228,8 @@ a:nth-child(3) {
 #sticky-menu { position: relative; }
 #sticky-menu summary {
   cursor: pointer;
+  font-size: 30px;
+  line-height: 1;
   list-style: none;
   display: grid;
   place-items: center;
@@ -255,5 +258,19 @@ button.account-button, button.boards-button:hover {
   background: #66ff00;
   color: #0c0c0d;
 }
-button.account-button { border: 0; color: #000; }
-button.account-button:hover { background: #95ff4d; }
+button.account-button {
+  border: 0;
+  background: var(--rippd-purple);
+  color: #000;
+}
+button.account-button:hover { background: #e5cffd; }
+.menu-actions button, .menu-actions button:hover {
+  border: 0;
+  background: transparent;
+  color: var(--rippd-green);
+  text-align: left;
+}
+.menu-actions button.account-button, .menu-actions button.account-button:hover {
+  color: var(--rippd-purple);
+}
+.menu-actions button:hover { text-decoration: underline; }

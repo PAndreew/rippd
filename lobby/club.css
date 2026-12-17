@@ -132,3 +132,14 @@ h4 {
 #tabs button {
   padding: 9px 10px;
 }
+
+/* Keep auth copy green, with dark text on the pastel primary action. */
+#panel, #panel :is(h3, p, label, input, button) {
+  color: var(--rippd-green);
+}
+#panel button.primary {
+  border: 0;
+  background: var(--rippd-purple);
+  color: #000;
+}
+#panel button.primary:hover { background: #e5cffd; }
